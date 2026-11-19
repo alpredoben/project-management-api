@@ -9,6 +9,20 @@ export interface  In_DTO_SmtpMailProperties {
   data: Record<string, any> | any
 }
 
+export interface In_DTO_UploadFileProperties {
+  label: "user-avatar" | "task-attachment";
+  data: {
+    user_id: string;
+    task_id?: string;
+    object_name: string;
+    file_name: string;
+    file_type: string;
+    file_size: number;
+    content_base64: string;
+    uploaded_by_id?: string;
+  };
+}
+
 
 export interface In_DTO_Pagination {
   page?: number | 1;

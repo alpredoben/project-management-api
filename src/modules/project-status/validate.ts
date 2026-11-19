@@ -25,6 +25,10 @@ const nameValidation = (optional = false) => {
     .withMessage(maxLength("name", 100));
 };
 
+const descriptionValidation = () => {
+  return body("description").optional()
+}
+
 const colorCodeValidation = (optional = false) => {
   const validation = body("color_code");
   if (optional) validation.optional();
@@ -57,14 +61,16 @@ export const projectStatusCreateValidation = [
   nameValidation(),
   colorCodeValidation(true),
   sequenceOrderValidation(true),
+  descriptionValidation(),
 ];
 
 export const projectStatusUpdateValidation = [
   nameValidation(true),
   colorCodeValidation(true),
   sequenceOrderValidation(true),
+  descriptionValidation(),
   atLeastOneOf(
-    ["name", "color_code", "sequence_order"],
+    ["name", "color_code", "sequence_order", "description"],
     t("error.default.required", {
       m: "name, color_code, atau sequence_order",
     }),

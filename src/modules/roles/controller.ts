@@ -17,6 +17,7 @@ export class RoleController {
     (query) => service.fetchPagination(query),
   );
 
+ 
   findById = handle(HTTP_STATUS.OK, "retrieved", "role", (req) =>
     service.findById(reqIdParam(req)),
   );

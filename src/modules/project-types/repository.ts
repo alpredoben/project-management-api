@@ -41,7 +41,16 @@ export class ProjectTypeRepository {
   }
 
   findById(id: string): Promise<ProjectType | null> {
-    return this.projectTypes.findOne({ where: { id } });
+    return this.projectTypes.findOne({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        created_at: true,
+        updated_at: true
+      }
+    });
   }
 
   findByName(name: string): Promise<ProjectType | null> {

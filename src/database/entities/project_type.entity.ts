@@ -10,6 +10,6 @@ export class ProjectType extends AuditBaseEntity {
   @Column({ type: 'varchar', length: 100, unique: true, nullable: false })
   name!: string;
 
-  @Column({ type: 'text', nullable: true })
+  @Column({ name: 'description', type: 'text', nullable: true })
   description!: string | null;
 }

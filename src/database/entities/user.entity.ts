@@ -4,7 +4,8 @@ import {Role} from './role.entity'
 import { SCHEMA_NAMES } from '../../shared/constants/schemaNames';
 
 @Entity({name: SCHEMA_NAMES.USER})
-@Index(['isActive'])
+@Index(['email'])
+@Index(['nip'])
 export class User extends AuditBaseEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -15,41 +16,44 @@ export class User extends AuditBaseEntity {
   @Column({ type: 'varchar', length: 150, unique: true, nullable: false })
   email!: string;
 
-  @Column({ type: 'varchar', length: 50, unique: true, nullable: true })
+  @Column({ type: 'varchar', length: 50, unique: true, nullable: false })
   nip!: string | null;
 
-  @Column({ name: 'password_hash', type: 'varchar', length: 255, nullable: false })
+  @Column({ name: 'password', type: 'text', nullable: false })
   password!: string;
 
+  @Column({ type: 'varchar', length: 150, nullable: true, default: null })
+  phone_number!: string | null;
+
   @Column({ name: 'avatar_url', type: 'text', nullable: true })
-  avatarUrl!: string;
+  avatar_url!: string | null;
 
   @Column({ name: 'is_email_verified', type: 'boolean', default: true })
-  isEmailVerified!: boolean;
+  is_email_verified!: boolean;
 
-  @Column({ name: 'email_verification_token_hash', type: 'varchar', length: 64, nullable: true })
-  emailVerificationTokenHash!: string | null;
+  @Column({ name: 'email_verification_token', type: 'varchar', length: 64, nullable: true })
+  email_verification_token!: string | null;
 
   @Column({ name: 'email_verification_expires_at', type: 'timestamp with time zone', nullable: true })
-  emailVerificationExpiresAt!: Date | null;
+  email_verification_expires_at!: Date | null;
 
-  @Column({ name: 'password_reset_token_hash', type: 'varchar', length: 64, nullable: true })
-  passwordResetTokenHash!: string | null;
+  @Column({ name: 'password_reset_token', type: 'text', nullable: true })
+  password_reset_token!: string | null;
 
   @Column({ name: 'password_reset_expires_at', type: 'timestamp with time zone', nullable: true })
-  passwordResetExpiresAt!: Date | null;
+  password_reset_expires_at!: Date | null;
 
-  @Column({ name: 'refresh_token_hash', type: 'varchar', length: 64, nullable: true })
-  refreshTokenHash!: string | null;
+  @Column({ name: 'refresh_token',type: 'text', nullable: true })
+  refresh_token!: string | null;
 
   @Column({ name: 'refresh_token_expires_at', type: 'timestamp with time zone', nullable: true })
-  refreshTokenExpiresAt!: Date | null;
+  refresh_token_expires_at!: Date | null;
 
   @Column({ name: 'is_active', type: 'boolean', default: true })
-  isActive!: boolean;
+  is_active!: boolean;
 
   @Column({ name: 'last_login_at', type: 'timestamp with time zone', nullable: true })
-  lastLoginAt!: Date;
+  last_login_at!: Date | null;
 
   @ManyToMany(() => Role, (role) => role.users)
   roles!: Role[];

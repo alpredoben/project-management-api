@@ -40,12 +40,12 @@ export class AuthRepository {
       .createQueryBuilder()
       .update(User)
       .set({
-        isEmailVerified: true,
-        emailVerificationTokenHash: null,
-        emailVerificationExpiresAt: null,
+        is_email_verified: true,
+        email_verification_token: null,
+        email_verification_expires_at: null,
       })
       .where(
-        `"email_verification_token_hash" = :tokenHash
+        `"email_verification_token" = :tokenHash
           AND "email_verification_expires_at" > CURRENT_TIMESTAMP`,
         { tokenHash },
       )
@@ -62,13 +62,13 @@ export class AuthRepository {
       .update(User)
       .set({
         password: passwordHash,
-        passwordResetTokenHash: null,
-        passwordResetExpiresAt: null,
-        refreshTokenHash: null,
-        refreshTokenExpiresAt: null,
+        password_reset_token: null,
+        password_reset_expires_at: null,
+        refresh_token: null,
+        refresh_token_expires_at: null,
       })
       .where(
-        `"password_reset_token_hash" = :tokenHash
+        `"password_reset_token" = :tokenHash
           AND "password_reset_expires_at" > CURRENT_TIMESTAMP`,
         { tokenHash },
       )
@@ -86,12 +86,12 @@ export class AuthRepository {
       .createQueryBuilder()
       .update(User)
       .set({
-        refreshTokenHash: nextTokenHash,
-        refreshTokenExpiresAt: nextTokenExpiresAt,
+        refresh_token: nextTokenHash,
+        refresh_token_expires_at: nextTokenExpiresAt,
       })
       .where(
         `"id" = :userId
-          AND "refresh_token_hash" = :currentTokenHash
+          AND "refresh_token" = :currentTokenHash
           AND "refresh_token_expires_at" > CURRENT_TIMESTAMP
           AND "is_active" = TRUE
           AND "is_email_verified" = TRUE`,
@@ -100,4 +100,6 @@ export class AuthRepository {
       .execute();
     return result.affected === 1;
   }
+
+  
 }

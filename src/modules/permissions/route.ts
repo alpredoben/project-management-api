@@ -18,6 +18,7 @@ router.get(
   validate(permissionListValidation),
   controller.fetchPagination,
 );
+router.get("/list-group", authMiddleware, controller.fetchListGroup);
 router.get(
   "/find/:id",
   authMiddleware,

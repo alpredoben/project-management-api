@@ -4,6 +4,7 @@ export const PROJECT_STATUS_SORT_FIELDS = [
   "name",
   "color_code",
   "sequence_order",
+  "description",
   "created_at",
   "updated_at",
 ] as const;

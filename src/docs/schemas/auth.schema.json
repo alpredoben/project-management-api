@@ -60,6 +60,25 @@
       }
     }
   },
+  "ChangeAvatarDto": {
+    "type": "object",
+    "required": ["file_avatar"],
+    "properties": {
+      "file_avatar": {
+        "type": "string",
+        "format": "binary",
+        "description": "Single JPG, JPEG, or PNG image (maximum 5 MB)."
+      }
+    }
+  },
+  "UpdateAccountDto": {
+    "type": "object",
+    "minProperties": 1,
+    "properties": {
+      "name": { "type": "string", "maxLength": 150 },
+      "phone": { "type": "string", "nullable": true, "maxLength": 150 }
+    }
+  },
   "RefreshTokenDto": {
     "type": "object",
     "required": ["access_token"],
@@ -269,5 +288,14 @@
         }
       }
     ]
+  },
+  "ChangeUserPasswordDto": {
+    "type": "object",
+    "required": ["old_password", "new_password", "confirm_password"],
+    "properties": {
+      "old_password": { "type": "string", "format": "password", "writeOnly": true },
+      "new_password": { "type": "string", "format": "password", "writeOnly": true, "minLength": 8, "maxLength": 72 },
+      "confirm_password": { "type": "string", "format": "password", "writeOnly": true, "minLength": 8, "maxLength": 72 }
+    }
   }
 }

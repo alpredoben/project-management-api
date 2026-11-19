@@ -237,8 +237,89 @@
                 "$ref": "#/components/schemas/In_SuccessResponse"
               }
             }
+          },
+          "/auth/change-avatar": {
+            "post": {
+              "tags": ["Authentication"],
+              "summary": "Change current user's avatar",
+              "description": "Accepts a single JPG, JPEG, or PNG image up to 5 MB. The file is queued for upload to MinIO; the response indicates queue acceptance, not completion.",
+              "security": [{ "bearerAuth": [] }],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "multipart/form-data": {
+                    "schema": { "$ref": "#/components/schemas/ChangeAvatarDto" }
+                  }
+                }
+              },
+              "responses": {
+                "202": {
+                  "description": "Avatar upload accepted for processing.",
+                  "content": {
+                    "application/json": {
+                      "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "/auth/update-account": {
+            "put": {
+              "tags": ["Authentication"],
+              "summary": "Update current user's account",
+              "security": [{ "bearerAuth": [] }],
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": { "$ref": "#/components/schemas/UpdateAccountDto" }
+                  }
+                }
+              },
+              "responses": {
+                "200": {
+                  "description": "Account updated.",
+                  "content": {
+                    "application/json": {
+                      "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
+                    }
+                  }
+                },
+                "404": { "description": "Current user not found." }
+              }
+            }
           }
         }
+      }
+    }
+  },
+  "/auth/change-password-manual": {
+    "post": {
+      "tags": ["Authentication"],
+      "summary": "Change user password manually",
+      "security": [{ "bearerAuth": [] }],
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/ChangeUserPasswordDto" }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "User password changed.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
+            }
+          }
+        },
+        "404": { "description": "Active user not found." }
       }
     }
   }

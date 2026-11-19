@@ -1,0 +1,65 @@
+{
+  "User": {
+    "type": "object",
+    "required": ["id", "name", "nip", "email", "is_active", "is_email_verified"],
+    "properties": {
+      "id": { "type": "string", "format": "uuid" },
+      "name": { "type": "string", "maxLength": 150 },
+      "nip": { "type": "string", "maxLength": 50 },
+      "email": { "type": "string", "format": "email", "maxLength": 150 },
+      "phone_number": { "type": "string", "nullable": true, "maxLength": 150 },
+      "avatar_url": { "type": "string", "nullable": true },
+      "is_active": { "type": "boolean" },
+      "is_email_verified": { "type": "boolean" },
+      "last_login_at": { "type": "string", "format": "date-time", "nullable": true },
+      "roles": {
+        "type": "array",
+        "items": { "$ref": "#/components/schemas/UserRole" }
+      },
+      "created_at": { "type": "string", "format": "date-time" },
+      "updated_at": { "type": "string", "format": "date-time" }
+    }
+  },
+  "UserRole": {
+    "type": "object",
+    "required": ["id", "name", "slug"],
+    "properties": {
+      "id": { "type": "string", "format": "uuid" },
+      "name": { "type": "string" },
+      "slug": { "type": "string" }
+    }
+  },
+  "CreateUserDto": {
+    "type": "object",
+    "required": ["name", "nip", "email", "password"],
+    "properties": {
+      "name": { "type": "string", "maxLength": 150 },
+      "nip": { "type": "string", "maxLength": 50 },
+      "email": { "type": "string", "format": "email", "maxLength": 150 },
+      "password": { "type": "string", "format": "password", "writeOnly": true, "minLength": 8, "maxLength": 72 },
+      "phone_number": { "type": "string", "nullable": true, "maxLength": 150 }
+    }
+  },
+  "UpdateUserDto": {
+    "type": "object",
+    "minProperties": 1,
+    "properties": {
+      "name": { "type": "string", "maxLength": 150 },
+      "nip": { "type": "string", "maxLength": 50 },
+      "email": { "type": "string", "format": "email", "maxLength": 150 },
+      "password": { "type": "string", "format": "password", "writeOnly": true, "minLength": 8, "maxLength": 72 },
+      "phone_number": { "type": "string", "nullable": true, "maxLength": 150 }
+    }
+  },
+  "SetUserRolesDto": {
+    "type": "object",
+    "required": ["role_ids"],
+    "properties": {
+      "role_ids": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": { "type": "string", "format": "uuid" }
+      }
+    }
+  }
+}

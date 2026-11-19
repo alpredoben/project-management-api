@@ -1,8 +1,6 @@
 import { DataSource, DataSourceOptions } from "typeorm";
 import { config } from "../config";
-// import logger from '../shared/utils/logger.util';
 
-/** Warehouse Options */
 const databaseOptions: DataSourceOptions = {
   type: (config.pkg.db.driver as "mysql" | "postgres") || "mysql",
   host: config.pkg.db.host,

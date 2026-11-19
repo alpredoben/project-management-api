@@ -17,6 +17,8 @@ export class RoleService {
     return this.repository.fetchPagination(query);
   }
 
+  
+
   async findById(id: string): Promise<Role> {
     const role = await this.repository.findById(id);
     if (!role) throw notFoundError("role");
@@ -48,15 +50,8 @@ export class RoleService {
     const slug = createSlug(input.name)
     const role = await this.findById(id);
 
-    if (
-      input.name !== undefined &&
-      input.name !== role.name &&
-      (await this.repository.findByName(input.name))
-    ) {
-      throw existsError("role");
-    }
-    if (await this.repository.findBySlug(slug)) {
-      throw existsError("role");
+    if(await this.repository.existSlugById(id, slug)) {
+      throw existsError(`role`)
     }
 
     if (input.name !== undefined) {

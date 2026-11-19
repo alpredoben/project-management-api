@@ -48,7 +48,7 @@ export class ProjectMemberRepository {
         "project.key",
         "user.id",
         "user.name",
-        "user.avatarUrl",
+        "user.avatar_url",
         "position.id",
         "position.name",
         "position.slug",
@@ -101,7 +101,7 @@ export class ProjectMemberRepository {
 
   findActiveUserById(id: string): Promise<User | null> {
     return this.users.findOne({
-      where: { id, isActive: true },
+      where: { id, is_active: true },
       select: ["id"],
     });
   }

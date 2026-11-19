@@ -15,6 +15,9 @@ export class ProjectStatus extends AuditBaseEntity {
   @Column({ name: 'color_code', type: 'varchar', length: 7, default: '#FFFFFF' })
   color_code!: string;
 
+  @Column({ name: 'description', type: 'text', nullable: true })
+  description!: string | null;
+
   @Column({ name: 'sequence_order', type: 'int', default: 0 })
   sequence_order!: number;
 }

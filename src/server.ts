@@ -9,7 +9,7 @@ import { BASE_URL } from './shared/constants';
 import logger from './shared/utils/logger.util';
 
 const startServer = async () => {
-  logger.info('[Server] Running Rest API Warehouse Server', {
+  logger.info(`[Server] Running Rest API ${config.app.name} Server`, {
     env: config.app.env,
     port: config.app.port,
   });

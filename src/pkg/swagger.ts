@@ -6,7 +6,7 @@ import logger from '../shared/utils/logger.util';
 export const setupSwagger = (app: Application): void => {
   const options = {
     customCss: '.swagger-ui .topbar { background-color: #000080; }', // Tema biru tua (Navy) di topbar
-    customSiteTitle: 'Warehouse API Docs',
+    customSiteTitle: 'Project Management API Docs',
   };
 
   app.use('/docs', (_req, res, next) => {

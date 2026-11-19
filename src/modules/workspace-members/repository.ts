@@ -79,7 +79,7 @@ export class WorkspaceMemberRepository {
         "workspace.logo_url",
         "user.id",
         "user.name",
-        "user.avatarUrl",
+        "user.avatar_url",
         "position.id",
         "position.name",
         "position.slug",

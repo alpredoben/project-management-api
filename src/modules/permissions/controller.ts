@@ -15,6 +15,9 @@ export class PermissionController {
     (query) => service.fetchPagination(query),
   );
 
+  fetchListGroup = handle(HTTP_STATUS.OK, "retrieved", "role", (req) => service.fetchListGroup())
+
+
   findById = handle(HTTP_STATUS.OK, "retrieved", "permission", (req) =>
     service.findById(reqIdParam(req)),
   );

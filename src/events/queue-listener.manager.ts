@@ -2,6 +2,8 @@ import logger from '../shared/utils/logger.util';
 import { rabbitMQService } from '../pkg/rabbitmq';
 import { SmtpMailPublisher } from './publisher/smtp-mail.publisher';
 import { SmtpMailSubscriber } from './subscriber/smtp-mail.subscriber';
+import { UploadFilePublisher } from './publisher/upload-file.publisher';
+import { UploadFileSubscriber } from './subscriber/upload-file.subscriber';
 
 // Queue Contract
 interface In_QueueSubscriber {
@@ -16,13 +18,15 @@ interface In_QueuePublisherTopology {
 
 const QUEUE_PUBLISHERS: In_QueuePublisherTopology[] = [
   // Add your queue publisher topology classes here
-  SmtpMailPublisher
+  SmtpMailPublisher,
+  UploadFilePublisher,
 ];
 
 
 const QUEUE_SUBSCRIBERS: In_QueueSubscriber[] = [
   // Add your queue subscriber classes here
-  SmtpMailSubscriber
+  SmtpMailSubscriber,
+  UploadFileSubscriber,
 ];
 
 export class QueueListenerManager {

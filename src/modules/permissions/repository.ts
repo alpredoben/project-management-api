@@ -1,4 +1,4 @@
-import { Repository } from "typeorm";
+import { Not, Repository } from "typeorm";
 import { OpenDataSource } from "../../database/data-source";
 import { Permission } from "../../database/entities/permission.entity";
 import { In_API_AttributMeta } from "../../interfaces/responseApi.interface";
@@ -10,6 +10,14 @@ export class PermissionRepository {
 
   constructor() {
     this.permissions = OpenDataSource.getRepository(Permission);
+  }
+
+  existNameById(id: string, name: string) {
+    const exists = this.permissions.findOne({
+      where: [{ name, id: Not(id) }],
+    });
+
+    return exists;
   }
 
   async fetchPagination(
@@ -44,6 +52,27 @@ export class PermissionRepository {
       .getManyAndCount();
 
     return toPaginationResult(data, query.page, query.limit, totalItems);
+  }
+
+  async fetchListGroup(): Promise<Record<string, any>[]> {
+    return this.permissions
+      .createQueryBuilder("permission")
+      .select("INITCAP(permission.module)", "module_name")
+      .addSelect(
+        `JSON_AGG(
+            JSON_BUILD_OBJECT(
+              'id', permission.id,
+              'name', permission.name,
+              'description', permission.description,
+              'created_at', permission.created_at,
+              'updated_at', permission.updated_at
+            )
+          )`,
+        "permission_items",
+      )
+      .groupBy("INITCAP(permission.module)")
+      .orderBy("INITCAP(permission.module)", "ASC")
+      .getRawMany();
   }
 
   findById(id: string): Promise<Permission | null> {

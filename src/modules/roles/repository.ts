@@ -1,10 +1,11 @@
-import { Repository } from "typeorm";
+import { Not, Repository } from "typeorm";
 import { OpenDataSource } from "../../database/data-source";
 import { Permission } from "../../database/entities/permission.entity";
 import { Role } from "../../database/entities/role.entity";
 import { In_API_AttributMeta } from "../../interfaces/responseApi.interface";
 import { toPaginationResult } from "../../shared/utils/pagination.util";
 import { RoleListQuery } from "./dto";
+import { createSlug } from "../../shared/utils/helper";
 
 export class RoleRepository {
   private readonly roles: Repository<Role>;
@@ -20,7 +21,6 @@ export class RoleRepository {
   ): Promise<{ data: Role[]; meta: In_API_AttributMeta }> {
     const queryBuilder = this.roles
       .createQueryBuilder("role")
-      .leftJoinAndSelect("role.permissions", "permission")
       .select([
         "role.id",
         "role.name",
@@ -28,10 +28,6 @@ export class RoleRepository {
         "role.description",
         "role.created_at",
         "role.updated_at",
-        "permission.id",
-        "permission.name",
-        "permission.module",
-        "permission.description",
       ]);
 
     if (query.search) {
@@ -54,9 +50,31 @@ export class RoleRepository {
     return toPaginationResult(data, query.page, query.limit, totalItems);
   }
 
+  existSlugById(id: string, slug: string) {
+    const exists = this.roles.findOne({
+      where: [{ slug ,  id: Not(id) }],
+    });
+
+    return exists;
+  }
+
   findById(id: string): Promise<Role | null> {
     return this.roles.findOne({
       where: { id },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        description: true,
+        created_at: true,
+        updated_at: true,
+        permissions: {
+          id: true,
+          name: true,
+          module: true,
+          description: true,
+        },
+      },
       relations: ["permissions"],
     });
   }

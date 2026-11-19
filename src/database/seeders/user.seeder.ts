@@ -10,38 +10,117 @@ const userAccount = {
   name: "Super Administrator",
   email: "superadmin@system.com",
   password: "password123",
-  isActive: true,
-  isEmailVerified: true,
-  roleName: "Super Admin",
+  is_active: true,
+  is_email_verified: true,
+  role_name: "Super Admin",
 };
 
-const actions = [
-  "created",
-  "updated",
-  "deleted",
-  "viewed",
-  "imported",
-  "exported",
-  "approved",
-  "rejected",
-  "assigned",
-  "unassigned",
-  "reported",
-];
+const permissionsList = [
+  {
+    "module": "Account",
+    "attributes": [
+      "created",
+      "updated",
+      "deleted",
+      "viewed",
+    ]
+  },
+  {
+    "module": "Permission",
+    "attributes": [
+      "created",
+      "updated",
+      "deleted",
+      "viewed",
+    ]
+  },
+  {
+    "module": "Role",
+    "attributes": [
+      "created",
+      "updated",
+      "deleted",
+      "viewed",
+    ]
+  },
+  {
+    "module": "User",
+    "attributes": [
+      "created",
+      "updated",
+      "deleted",
+      "viewed",
+      "assigned",
+      "exported",
+      "reported",
+    ]
+  },
+  {
+    "module": "Milestone",
+    "attributes": [
+      "created",
+      "updated",
+      "deleted",
+      "viewed",
+    ]
+  },
+  {
+    "module": "Workspace",
+    "attributes": [
+      "created",
+      "updated",
+      "deleted",
+      "viewed",
+      "exported",
+      "assigned",
+      "unassigned",
+      "reported",
+    ]
+  },
+  {
+    "module": "Project",
+    "attributes": [
+      "created",
+      "updated",
+      "deleted",
+      "viewed",
+      "exported",
+      "assigned",
+      "unassigned",
+      "reported",
+    ]
+  },
+  {
+    "module": "Task",
+    "attributes": [
+      "created",
+      "updated",
+      "deleted",
+      "viewed",
+      "exported",
+      "assigned",
+      "unassigned",
+      "reported",
+    ]
+  },
+  {
+    "module": "Report",
+    "attributes": [
+      "viewed",
+      "exported",
+      "reported",
+    ]
+  },
+  {
+    "module": "Dashboard",
+    "attributes": [
+      "viewed",
+      "exported",
+      "reported",
+    ]
+  },
+]
 
-const modules = [
-  "role",
-  "permission",
-  "user",
-  "milestone",
-  "workspace",
-  "project",
-  "task",
-  "report",
-  "dashboard",
-  "settings",
-  "milestones",
-];
 
 export class UserSeeder {
   public async seed(manager: EntityManager): Promise<void> {
@@ -50,29 +129,34 @@ export class UserSeeder {
     const repoRole = manager.getRepository(Role);
     const createdPermissions: Permission[] = [];
 
-    for (const module of modules) {
-      for (const action of actions) {
-        const permissionName = `${module}:${action}`;
+    for (const item of permissionsList) {
+      const moduleName = item.module.toLowerCase();
+      
+      if(item.attributes.length > 0) {
+        for (const action of item.attributes) {
+          const actionName = action.toLowerCase();
+          const permissionName = `${actionName}:${moduleName}`;
 
-        let permission = await repoPermission.findOne({
-          where: { name: permissionName },
-        });
-
-        if (!permission) {
-          permission = repoPermission.create({
-            name: permissionName,
-            module: module,
-            description: `Permission to ${action} in ${module}`,
+          let permission = await repoPermission.findOne({
+            where: { name: permissionName },
           });
-          await repoPermission.save(permission);
+
+          if (!permission) {
+            permission = repoPermission.create({
+              name: permissionName,
+              module: moduleName,
+              description: `Permission to ${actionName} in ${moduleName}`,
+            });
+            await repoPermission.save(permission);
+          }
+          createdPermissions.push(permission);
         }
-        createdPermissions.push(permission);
       }
     }
 
     console.log("📌 Menyiapkan role Super Admin...");
     let superAdminRole = await repoRole.findOne({
-      where: { name: userAccount.roleName },
+      where: { name: userAccount.role_name },
       relations: ["permissions"],
     });
 
@@ -109,13 +193,13 @@ export class UserSeeder {
         email: userAccount.email,
         password: hashedPassword,
         passwordHash: hashedPassword,
-        isActive: userAccount.isActive,
-        isEmailVerified: userAccount.isEmailVerified,
+        is_active: userAccount.is_active,
+        is_email_verified: userAccount.is_email_verified,
         roles: [superAdminRole],
       } as Partial<User>);
     } else {
       superAdminUser.password = hashedPassword;
-      superAdminUser.isActive = userAccount.isActive;
+      superAdminUser.is_active = userAccount.is_active;
       superAdminUser.roles = [superAdminRole];
     }
 

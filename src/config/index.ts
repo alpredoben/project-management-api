@@ -32,11 +32,11 @@ export const config = {
     url: getEnv("APP_URL", "http://0.0.0.0"),
     useDomainSwagger: getEnvBool("USE_DOMAIN_ON_SWAGGER", "false"),
     socketOrigin: getEnv("SOCKET_CORS_ORIGINS", "*"),
-    socketUrl: getEnv("SOCKET_URL", "https://devwarehouse.nusadaya.net"),
+    socketUrl: getEnv("SOCKET_URL", "http://localhost:8017"),
   },
   pkg: {
     swagger: {
-      title: getEnv("SWAGGER_TITLE", "REST API Index (PT. PLN Nusa Daya)"),
+      title: getEnv("SWAGGER_TITLE", "REST API Index (PT. PLN Services)"),
       version: getEnv("SWAGGER_VERSION", "1.0.0"),
       description: getEnv(
         "SWAGGER_DESCRIPTION",
@@ -77,7 +77,7 @@ export const config = {
       port: Number(getEnv("MINIO_PORT", "9000")),
       accessKey: getEnv("MINIO_ACCESS_KEY", "minioAccess"),
       secretKey: getEnv("MINIO_SECRET_KEY", "minioSecret"),
-      bucket: getEnv("MINIO_BUCKET", "warehouse-bucket"),
+      bucket: getEnv("MINIO_BUCKET", "pm-bucket"),
     },
     opensearch: {
       host: getEnv('OPENSEARCH_HOST', 'http://localhost:9200'),

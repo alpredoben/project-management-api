@@ -1,3 +1,4 @@
+
 import { ProjectType } from "../../database/entities/project_type.entity";
 import { existsError, notFoundError } from "../../shared/utils/error.util";
 import { ProjectTypeListQuery } from "./dto";
@@ -20,7 +21,7 @@ export class ProjectTypeService {
     return projectType;
   }
 
-  async create(input: Partial<ProjectType>): Promise<ProjectType> {
+  async create(input: Partial<ProjectType>): Promise<Omit<ProjectType, "created_by" | "updated_by" | "deleted_at" | "deleted_by">> {
     if (
       input.name !== undefined &&
       (await this.repository.findByName(input.name))
@@ -29,7 +30,8 @@ export class ProjectTypeService {
     }
 
     try {
-      return await this.repository.save(this.repository.create(input));
+      const result = await this.repository.save(this.repository.create(input))
+      return result;
     } catch (error) {
       if (this.isUniqueConstraintError(error)) {
         throw existsError("project type");
@@ -41,7 +43,7 @@ export class ProjectTypeService {
   async update(
     id: string,
     input: Partial<ProjectType>,
-  ): Promise<ProjectType> {
+  ): Promise<Omit<ProjectType, "created_by" | "updated_by" | "deleted_at" | "deleted_by">> {
     const projectType = await this.findById(id);
 
     if (
@@ -71,9 +73,15 @@ export class ProjectTypeService {
     }
   }
 
-  async delete(id: string, audit: Partial<ProjectType>): Promise<void> {
-    const projectType = await this.findById(id);
-    await this.repository.softDelete({ ...projectType, ...audit });
+  async delete(id: string, audit: Partial<ProjectType>): Promise<{id: string, name: string}> {
+    try {
+      const projectType = await this.findById(id);
+      await this.repository.softDelete({ ...projectType, ...audit });
+      return {id: projectType.id, name: projectType.name}
+    } catch (error) {
+      throw error
+    }
+    
   }
 
   private isUniqueConstraintError(error: unknown): boolean {

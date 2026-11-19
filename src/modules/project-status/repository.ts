@@ -21,6 +21,7 @@ export class ProjectStatusRepository {
         "ps.id",
         "ps.name",
         "ps.color_code",
+        "ps.description",
         "ps.sequence_order",
         "ps.created_at",
         "ps.updated_at",
@@ -38,13 +39,22 @@ export class ProjectStatusRepository {
       .take(query.limit)
       .getManyAndCount();
 
-    console.log({data})
-
     return toPaginationResult(data, query.page, query.limit, totalItems);
   }
 
   findById(id: string): Promise<ProjectStatus | null> {
-    return this.projectStatuses.findOne({ where: { id } });
+    return this.projectStatuses.findOne({ 
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        color_code: true,
+        sequence_order: true,
+        created_at: true,
+        updated_at: true
+      }
+    });
   }
 
   findByName(name: string): Promise<ProjectStatus | null> {

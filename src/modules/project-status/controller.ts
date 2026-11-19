@@ -29,13 +29,14 @@ export class ProjectStatusController {
       name: req.body.name,
       color_code: req.body.color_code ?? "#FFFFFF",
       sequence_order: req.body.sequence_order ?? 0,
+      description: req.body.description ?? null,
       ...makeBaseAudit(req, "create"),
     }),
   );
 
   update = handle(HTTP_STATUS.OK, "updated", "project status", (req) =>
     service.update(reqIdParam(req), {
-      ...pick(req.body, ["name", "color_code", "sequence_order"]),
+      ...pick(req.body, ["name", "color_code", "sequence_order", "description"]),
       ...makeBaseAudit(req, "update"),
     }),
   );

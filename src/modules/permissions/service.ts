@@ -1,8 +1,6 @@
 import { Permission } from "../../database/entities/permission.entity";
 import { existsError, notFoundError } from "../../shared/utils/error.util";
-import {
-  PermissionListQuery,
-} from "./dto";
+import { PermissionListQuery } from "./dto";
 import { PermissionRepository } from "./repository";
 
 export class PermissionService {
@@ -14,6 +12,10 @@ export class PermissionService {
 
   fetchPagination(query: PermissionListQuery) {
     return this.repository.fetchPagination(query);
+  }
+
+  fetchListGroup() {
+    return this.repository.fetchListGroup();
   }
 
   async findById(id: string): Promise<Permission> {
@@ -47,11 +49,7 @@ export class PermissionService {
   async update(id: string, input: Partial<Permission>): Promise<Permission> {
     const permission = await this.findById(id);
 
-    if (
-      input.name !== undefined &&
-      input.name !== permission.name &&
-      (await this.repository.findByName(input.name))
-    ) {
+    if (await this.repository.existNameById(id, input.name as string)) {
       throw existsError("permission");
     }
 
@@ -65,7 +63,7 @@ export class PermissionService {
       return await this.repository.save({
         ...permission,
         updated_at: input.updated_at ?? permission.updated_at,
-        updated_by: input.updated_by ?? permission.updated_by
+        updated_by: input.updated_by ?? permission.updated_by,
       });
     } catch (error) {
       if (this.isUniqueConstraintError(error)) {
@@ -77,10 +75,10 @@ export class PermissionService {
 
   async delete(id: string, payload: Partial<Permission>): Promise<void> {
     const permission = await this.findById(id);
-    if(!permission) {
-      throw notFoundError('permission') 
+    if (!permission) {
+      throw notFoundError("permission");
     }
-    await this.repository.softDelete({...permission, ...payload});
+    await this.repository.softDelete({ ...permission, ...payload });
   }
 
   private isUniqueConstraintError(error: unknown): boolean {

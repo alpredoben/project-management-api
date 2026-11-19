@@ -19,6 +19,8 @@ import {
 } from "./dto";
 import { AuthRepository } from "./repository";
 import { SmtpMailPublisher } from "../../events/publisher/smtp-mail.publisher";
+import { UserRepository } from "../user/repository";
+import i18next from "i18next";
 
 const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
 const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
@@ -33,8 +35,10 @@ const unauthorized = (): AppError =>
 
 export class AuthService {
   private repository: AuthRepository;
+  private userRepo: UserRepository;
   constructor() {
     this.repository = new AuthRepository();
+    this.userRepo = new UserRepository();
   }
 
   async register(input: RegisterDto): Promise<void> {
@@ -53,10 +57,10 @@ export class AuthService {
       nip,
       email,
       password: await PasswordUtil.hashPassword(input.password),
-      isActive: true,
-      isEmailVerified: false,
-      emailVerificationTokenHash: hashToken(verificationToken),
-      emailVerificationExpiresAt: new Date(
+      is_active: true,
+      is_email_verified: false,
+      email_verification_token: hashToken(verificationToken),
+      email_verification_expires_at: new Date(
         Date.now() + EMAIL_VERIFICATION_TTL_MS,
       ),
     });
@@ -87,17 +91,16 @@ export class AuthService {
       input.email.trim().toLowerCase(),
     );
 
-    console.log('Data user', user)
     if (
       !user ||
-      !user.isActive ||
-      !user.isEmailVerified ||
+      !user.is_active ||
+      !user.is_email_verified ||
       !(await PasswordUtil.verifyPassword(input.password, user.password))
     ) {
       throw unauthorized();
     }
 
-    user.lastLoginAt = new Date();
+    user.last_login_at = new Date();
     return this.createTokenPair(user, input.remember_password === true);
   }
 
@@ -105,13 +108,13 @@ export class AuthService {
     const user = await this.repository.findByEmail(
       input.email.trim().toLowerCase(),
     );
-    if (!user || !user.isActive) {
+    if (!user || !user.is_active) {
       return;
     }
 
     const resetToken = createToken();
-    user.passwordResetTokenHash = hashToken(resetToken);
-    user.passwordResetExpiresAt = new Date(Date.now() + PASSWORD_RESET_TTL_MS);
+    user.password_reset_token = hashToken(resetToken);
+    user.password_reset_expires_at = new Date(Date.now() + PASSWORD_RESET_TTL_MS);
     await this.repository.save(user);
 
     await SmtpMailPublisher.publish({
@@ -150,12 +153,12 @@ export class AuthService {
     const user = await this.repository.findById(payload.id);
     if (
       !user ||
-      !user.isActive ||
-      !user.isEmailVerified ||
-      !user.refreshTokenHash ||
-      user.refreshTokenHash !== hashToken(token) ||
-      !user.refreshTokenExpiresAt ||
-      user.refreshTokenExpiresAt.getTime() <= Date.now()
+      !user.is_active ||
+      !user.is_email_verified ||
+      !user.refresh_token ||
+      user.refresh_token !== hashToken(token) ||
+      !user.refresh_token_expires_at ||
+      user.refresh_token_expires_at.getTime() <= Date.now()
     ) {
       throw unauthorized();
     }
@@ -178,14 +181,14 @@ export class AuthService {
     if (!user) {
       throw unauthorized();
     }
-    user.refreshTokenHash = null;
-    user.refreshTokenExpiresAt = null;
+    user.refresh_token = null;
+    user.refresh_token_expires_at = null;
     await this.repository.save(user);
   }
 
   async getProfile(userId: string): Promise<Record<string, unknown>> {
     const user = await this.repository.findById(userId, true);
-    if (!user || !user.isActive) {
+    if (!user || !user.is_active) {
       throw unauthorized();
     }
 
@@ -198,6 +201,7 @@ export class AuthService {
         name: permission.name,
       })),
     }));
+
     const permissions = new Map(
       roles.flatMap((role) =>
         role.permissions.map((permission) => [permission.id, permission] as const),
@@ -209,11 +213,11 @@ export class AuthService {
       name: user.name,
       nip: user.nip,
       email: user.email,
-      avatar: user.avatarUrl,
-      is_active: user.isActive,
-      is_email_verified: user.isEmailVerified,
+      avatar_url: user.avatar_url,
+      is_active: user.is_active,
+      is_email_verified: user.is_email_verified,
       is_login: true,
-      last_login_at: user.lastLoginAt,
+      last_login_at: user.last_login_at,
       roles,
       permissions: [...permissions.values()],
     };
@@ -224,8 +228,8 @@ export class AuthService {
     rememberMe: boolean,
   ): Promise<AuthTokenResponse> {
     const pair = this.generateTokenPair(user, rememberMe);
-    user.refreshTokenHash = hashToken(pair.tokens.refresh_token);
-    user.refreshTokenExpiresAt = pair.refreshTokenExpiresAt;
+    user.refresh_token = hashToken(pair.tokens.refresh_token);
+    user.refresh_token_expires_at = pair.refreshTokenExpiresAt;
     await this.repository.save(user);
     return pair.tokens;
   }
@@ -257,7 +261,26 @@ export class AuthService {
     };
   }
 
+  async changePasswordManually(
+    id: string,
+    oldPassword: string,
+    newPassword: string,
+    audit: Partial<User>,
+  ): Promise<void> {
+    const user = await this.userRepo.findForPassword(id);
+    if (
+      !user ||
+      !(await PasswordUtil.verifyPassword(oldPassword, user.password))
+    ) {
+      throw new AppError(
+        i18next.t("error.user.invalid_old_password"),
+        HTTP_STATUS.BAD_REQUEST,
+      );
+    }
 
+    user.password = await PasswordUtil.hashPassword(newPassword);
+    await this.repository.save({ ...user, ...audit });
+  }
   
 }
 

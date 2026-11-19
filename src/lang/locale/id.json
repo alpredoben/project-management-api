@@ -28,7 +28,10 @@
       "invalid_task_status_color": "Warna status tugas harus menggunakan format #RRGGBB.",
       "invalid_task_status_sequence": "Urutan status tugas harus berupa bilangan bulat nol atau lebih.",
       "invalid_task_status_closed": "is_closed harus bernilai true atau false.",
-      "invalid_workspace_name": "Nama workspace harus menghasilkan slug yang valid."
+      "invalid_workspace_name": "Nama workspace harus menghasilkan slug yang valid.",
+      "password_length": "Kata sandi harus terdiri dari 8 hingga 72 karakter.",
+      "password_mismatch": "Konfirmasi kata sandi tidak cocok.",
+      "avatar_required": "File avatar wajib diunggah."
     },
     "auth": {
       "failed_credential": "Username atau password salah.",
@@ -37,6 +40,12 @@
       "invalid_credentials": "Email atau password yang Anda masukkan salah.",
       "token_expired": "Sesi Anda telah habis. Silakan login kembali.",
       "refresh_token_invalid": "Token sesi tidak valid atau telah kedaluwarsa."
+    },
+    "user": {
+      "invalid_old_password": "Kata sandi lama tidak valid.",
+      "invalid_avatar_format": "File avatar hanya boleh berupa JPG, JPEG, atau PNG.",
+      "invalid_avatar_file": "File avatar tidak valid atau bukan gambar yang didukung.",
+      "avatar_required": "File avatar wajib diunggah."
     }
   },
   "success": {

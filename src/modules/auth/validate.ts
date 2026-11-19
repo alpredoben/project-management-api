@@ -1,4 +1,6 @@
 import { body, query, ValidationChain } from "express-validator";
+import { mustText, required } from "../../shared/utils/validation.util";
+import { t } from "i18next";
 
 const passwordRules = (field: string): ValidationChain =>
   body(field)
@@ -75,4 +77,24 @@ export const refreshTokenValidation: ValidationChain[] = [
       Boolean(value || (req.body ?? {}).refresh_token),
     )
     .withMessage("Token refresh wajib diisi."),
+];
+
+export const changePasswordValidation = [
+  body("old_password")
+    .isString()
+    .notEmpty()
+    .withMessage(required("old_password")),
+  body("new_password")
+    .isString()
+    .withMessage(mustText("new_password"))
+    .bail()
+    .isLength({ min: 8, max: 72 })
+    .withMessage(t("error.default.password_length"))
+    .bail()
+    .custom((value: string) => Buffer.byteLength(value, "utf8") <= 72)
+    .withMessage(t("error.default.password_length")),
+  body("confirm_password")
+    .isString()
+    .custom((value, { req }) => value === req.body?.new_password)
+    .withMessage(t("error.default.password_mismatch")),
 ];

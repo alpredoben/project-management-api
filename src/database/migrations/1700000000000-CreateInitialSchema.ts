@@ -123,6 +123,7 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
         "name" VARCHAR(100) UNIQUE NOT NULL,
         "color_code" VARCHAR(7) DEFAULT '#FFFFFF',
         "sequence_order" INT DEFAULT 0,
+        "description" TEXT DEFAULT NULL,
         "created_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
         "created_by" UUID,
         "updated_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
