@@ -42,7 +42,7 @@ const startServer = async () => {
       `[Server] Gagal menjalankan aplikasi secara utuh: ${error.message}`,
       { stack: error.stack }
     );
-    await logger.flush?.();
+   
     process.exit(1);
   }
 };

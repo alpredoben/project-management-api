@@ -16,7 +16,11 @@
     "required": ["name"],
     "properties": {
       "name": { "type": "string", "maxLength": 150 },
-      "logo_url": { "type": "string", "nullable": true }
+      "file_logo": {
+        "type": "string",
+        "format": "binary",
+        "description": "Optional workspace logo (JPG, JPEG, or PNG; maximum 5 MB)."
+      }
     }
   },
   "UpdateWorkspaceDto": {
@@ -24,7 +28,11 @@
     "minProperties": 1,
     "properties": {
       "name": { "type": "string", "maxLength": 150 },
-      "logo_url": { "type": "string", "nullable": true }
+      "file_logo": {
+        "type": "string",
+        "format": "binary",
+        "description": "Optional replacement workspace logo (JPG, JPEG, or PNG; maximum 5 MB)."
+      }
     }
   },
   "WorkspaceMember": {

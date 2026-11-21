@@ -26,7 +26,7 @@ export class TaskStatusController {
       name: req.body.name,
       color_code: req.body.color_code ?? "#FFFFFF",
       sequence_order: req.body.sequence_order ?? 0,
-      is_closed: req.body.is_closed ?? false,
+      description: req.body.description && req.body.description != '' ? req.body.description : null,
       ...makeBaseAudit(req, "create"),
     }),
   );
@@ -37,7 +37,7 @@ export class TaskStatusController {
         "name",
         "color_code",
         "sequence_order",
-        "is_closed",
+        "description",
       ]),
       ...makeBaseAudit(req, "update"),
     }),

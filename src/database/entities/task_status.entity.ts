@@ -17,6 +17,7 @@ export class TaskStatus extends AuditBaseEntity {
   @Column({ name: 'sequence_order', type: 'int', default: 0 })
   sequence_order!: number;
 
-  @Column({ name: 'is_closed', type: 'boolean', default: false })
-  is_closed!: boolean;
+  @Column({ name: 'description', type: 'text', nullable: true })
+  description!: string | null;
+
 }

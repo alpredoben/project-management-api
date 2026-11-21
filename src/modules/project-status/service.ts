@@ -10,6 +10,17 @@ export class ProjectStatusService {
     this.repository = new ProjectStatusRepository();
   }
 
+  makeObject(result: ProjectStatus): Partial<ProjectStatus> {
+    return {
+      id: result.id,
+      name: result.name,
+      description: result.description,
+      color_code: result.color_code,
+      created_at: result.created_at,
+      updated_at: result.updated_at,
+    };
+  }
+
   fetchPagination(query: ProjectStatusListQuery) {
     return this.repository.fetchPagination(query);
   }
@@ -20,13 +31,17 @@ export class ProjectStatusService {
     return status;
   }
 
-  async create(input: Partial<ProjectStatus>): Promise<ProjectStatus> {
-    if (input.name !== undefined && (await this.repository.findByName(input.name))) {
+  async create(input: Partial<ProjectStatus>): Promise<Partial<ProjectStatus>> {
+    if (
+      input.name !== undefined &&
+      (await this.repository.findByName(input.name))
+    ) {
       throw existsError("project status");
     }
 
     try {
-      return await this.repository.save(this.repository.create(input));
+      const result = await this.repository.save(this.repository.create(input));
+      return this.makeObject(result);
     } catch (error) {
       if (this.isUniqueConstraintError(error)) {
         throw existsError("project status");
@@ -38,7 +53,7 @@ export class ProjectStatusService {
   async update(
     id: string,
     input: Partial<ProjectStatus>,
-  ): Promise<ProjectStatus> {
+  ): Promise<Partial<ProjectStatus>> {
     const status = await this.findById(id);
 
     if (
@@ -56,11 +71,13 @@ export class ProjectStatusService {
     }
 
     try {
-      return await this.repository.save({
+      const result = await this.repository.save({
         ...status,
         updated_at: input.updated_at ?? status.updated_at,
         updated_by: input.updated_by ?? status.updated_by,
       });
+
+      return this.makeObject(result);
     } catch (error) {
       if (this.isUniqueConstraintError(error)) {
         throw existsError("project status");
@@ -69,9 +86,20 @@ export class ProjectStatusService {
     }
   }
 
-  async delete(id: string, audit: Partial<ProjectStatus>): Promise<void> {
-    const status = await this.findById(id);
-    await this.repository.softDelete({ ...status, ...audit });
+  async delete(
+    id: string,
+    audit: Partial<ProjectStatus>,
+  ): Promise<{ id: string; name: string }> {
+    try {
+      const result = await this.findById(id);
+      await this.repository.softDelete({ ...result, ...audit });
+      return {
+        id: result.id,
+        name: result.name,
+      };
+    } catch (error) {
+      throw error;
+    }
   }
 
   private isUniqueConstraintError(error: unknown): boolean {

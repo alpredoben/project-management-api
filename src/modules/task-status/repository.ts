@@ -22,7 +22,6 @@ export class TaskStatusRepository {
         "taskStatus.name",
         "taskStatus.color_code",
         "taskStatus.sequence_order",
-        "taskStatus.is_closed",
         "taskStatus.created_at",
         "taskStatus.updated_at",
       ]);
@@ -43,7 +42,17 @@ export class TaskStatusRepository {
   }
 
   findById(id: string): Promise<TaskStatus | null> {
-    return this.taskStatuses.findOne({ where: { id } });
+    return this.taskStatuses.findOne({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        color_code: true,
+        description: true,
+        created_at: true,
+        updated_at: true
+      }
+    });
   }
 
   findByName(name: string): Promise<TaskStatus | null> {

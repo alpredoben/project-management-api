@@ -2,6 +2,7 @@ import { Router } from "express";
 import { authMiddleware } from "../../middleware/auth.middleware";
 import { validationMiddleware as validate } from "../../middleware/validation.middleware";
 import { WorkspaceController } from "./controller";
+import { uploadWorkspaceLogo } from "./logo-upload.middleware";
 import {
   workspaceAddMembersValidation,
   workspaceCreateValidation,
@@ -29,12 +30,14 @@ router.get(
 router.post(
   "/create",
   authMiddleware,
+  uploadWorkspaceLogo,
   validate(workspaceCreateValidation),
   controller.create,
 );
 router.put(
   "/update/:id",
   authMiddleware,
+  uploadWorkspaceLogo,
   validate([...workspaceIdValidation, ...workspaceUpdateValidation]),
   controller.update,
 );

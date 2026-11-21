@@ -28,23 +28,37 @@ export class WorkspaceController {
     service.findById(reqIdParam(req)),
   );
 
-  create = handle(HTTP_STATUS.CREATED, "created", "workspace", (req) =>
-    service.create({
-      name: req.body.name,
-      slug: createSlug(req.body.name),
-      logo_url: req.body.logo_url ?? null,
-      ...makeBaseAudit(req, "create"),
-    }),
+  create = handle(
+    HTTP_STATUS.CREATED,
+    "created",
+    "workspace",
+    (req) =>
+      service.create(
+        {
+          name: req.body.name,
+          slug: createSlug(req.body.name),
+          ...makeBaseAudit(req, "create"),
+        },
+        req.file,
+      ),
   );
 
-  update = handle(HTTP_STATUS.OK, "updated", "workspace", (req) =>
-    service.update(reqIdParam(req), {
-      ...pick(req.body, ["name", "logo_url"]),
-      ...(req.body.name !== undefined
-        ? { slug: createSlug(req.body.name) }
-        : {}),
-      ...makeBaseAudit(req, "update"),
-    }),
+  update = handle(
+    HTTP_STATUS.OK,
+    "updated",
+    "workspace",
+    (req) =>
+      service.update(
+        reqIdParam(req),
+        {
+          ...pick(req.body, ["name"]),
+          ...(req.body.name !== undefined
+            ? { slug: createSlug(req.body.name) }
+            : {}),
+          ...makeBaseAudit(req, "update"),
+        },
+        req.file,
+      ),
   );
 
   delete = handle(HTTP_STATUS.OK, "deleted", "workspace", (req) =>

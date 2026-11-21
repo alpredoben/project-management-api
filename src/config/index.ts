@@ -35,6 +35,20 @@ export const config = {
     socketUrl: getEnv("SOCKET_URL", "http://localhost:8017"),
   },
   pkg: {
+    seaweedfs: {
+      host: getEnv("SEAWEEDFS_HOST", "localhost"),
+      port: getEnv("SEAWEEDFS_PORT", "8333"),
+      endpoint: {
+        public: getEnv("SEAWEEDFS_PUBLIC_ENDPOINT", "http://localhost:8333"),
+        private: getEnv("SEAWEEDFS_ENDPOINT", "http://localhost:8333"),
+      },
+      credential: {
+        user: getEnv("SEAWEEDFS_ACCESS_KEY", "admin"),
+        password: getEnv("SEAWEEDFS_SECRET_KEY", "password"),
+      },
+      region: getEnv("SEAWEEDFS_REGION", "password"),
+      bucket: getEnv("SEAWEEDFS_BUCKET", "password"),
+    },
     swagger: {
       title: getEnv("SWAGGER_TITLE", "REST API Index (PT. PLN Services)"),
       version: getEnv("SWAGGER_VERSION", "1.0.0"),
@@ -80,25 +94,25 @@ export const config = {
       bucket: getEnv("MINIO_BUCKET", "pm-bucket"),
     },
     opensearch: {
-      host: getEnv('OPENSEARCH_HOST', 'http://localhost:9200'),
-      nodePassword: getEnv('OPENSEARCH_NODE_PASSWORD', 'nodePassword'),
+      host: getEnv("OPENSEARCH_HOST", "http://localhost:9200"),
+      nodePassword: getEnv("OPENSEARCH_NODE_PASSWORD", "nodePassword"),
       username: getEnv("OPENSEARCH_USERNAME", "admin"),
       password: getEnv("OPENSEARCH_PASSWORD", "password"),
-      prefix: getEnv('OPENSEARCH_INDEX_PREFIX', 'pm-api-dev-logs'),
+      prefix: getEnv("OPENSEARCH_INDEX_PREFIX", "pm-api-dev-logs"),
     },
     captcha: {
       enabled: getEnvBool("RECAPTCHA_ENABLED", "true"),
     },
     smtp: {
-      mailer: getEnv('MAIL_MAILER', 'smtp'),
-      host: getEnv('MAIL_HOST', 'smtp.example.com'),
-      port: Number(getEnv('MAIL_PORT', '587')),
-      username: getEnv('MAIL_USERNAME', 'customer@example.com'),
-      password: getEnv('MAIL_PASSWORD', 'Your Password'),
-      encryption: getEnv('MAIL_ENCRYPTION', 'tls'),
-      fromAddress: getEnv('MAIL_FROM_ADDRESS', 'noreply@example.com'),
-      fromName: getEnv('MAIL_FROM_NAME', 'Your Application Name')
-    }
+      mailer: getEnv("MAIL_MAILER", "smtp"),
+      host: getEnv("MAIL_HOST", "smtp.example.com"),
+      port: Number(getEnv("MAIL_PORT", "587")),
+      username: getEnv("MAIL_USERNAME", "customer@example.com"),
+      password: getEnv("MAIL_PASSWORD", "Your Password"),
+      encryption: getEnv("MAIL_ENCRYPTION", "tls"),
+      fromAddress: getEnv("MAIL_FROM_ADDRESS", "noreply@example.com"),
+      fromName: getEnv("MAIL_FROM_NAME", "Your Application Name"),
+    },
   },
   middleware: {
     rateLimit: {
@@ -120,5 +134,3 @@ export const config = {
     },
   },
 };
-
-

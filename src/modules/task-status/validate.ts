@@ -45,14 +45,11 @@ const sequenceOrderValidation = (optional = false) => {
     .toInt();
 };
 
-const isClosedValidation = (optional = false) => {
-  const validation = body("is_closed");
-  if (optional) validation.optional();
-  return validation
-    .isBoolean()
-    .withMessage(t("error.default.invalid_task_status_closed"))
-    .toBoolean();
-};
+
+
+const descriptionValidation = () => {
+  return body("description").optional()
+}
 
 export const taskStatusListValidation = listQueryValidation(
   TASK_STATUS_SORT_FIELDS,
@@ -66,18 +63,18 @@ export const taskStatusCreateValidation = [
   nameValidation(),
   colorCodeValidation(true),
   sequenceOrderValidation(true),
-  isClosedValidation(true),
+  descriptionValidation(),
 ];
 
 export const taskStatusUpdateValidation = [
   nameValidation(true),
   colorCodeValidation(true),
   sequenceOrderValidation(true),
-  isClosedValidation(true),
+  descriptionValidation(),
   atLeastOneOf(
-    ["name", "color_code", "sequence_order", "is_closed"],
+    ["name", "color_code", "sequence_order", "description"],
     t("error.default.required", {
-      m: "name, color_code, sequence_order, atau is_closed",
+      m: "name, color_code, sequence_order,",
     }),
   ),
 ];

@@ -6,7 +6,7 @@
       "name": { "type": "string", "maxLength": 100 },
       "color_code": { "type": "string", "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$", "default": "#FFFFFF" },
       "sequence_order": { "type": "integer", "minimum": 0, "default": 0 },
-      "is_closed": { "type": "boolean", "default": false }
+      "description": {"type": "string", "default": ""}
     }
   },
   "UpdateTaskStatusDto": {
@@ -16,7 +16,7 @@
       "name": { "type": "string", "maxLength": 100 },
       "color_code": { "type": "string", "maxLength": 7, "pattern": "^#[0-9a-fA-F]{6}$" },
       "sequence_order": { "type": "integer", "minimum": 0 },
-      "is_closed": { "type": "boolean" }
+      "description": {"type": "string", "default": ""}
     }
   }
 }

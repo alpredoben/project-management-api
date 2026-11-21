@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import { Workspace } from "../../database/entities/workspace.entity";
 import { HTTP_STATUS } from "../../shared/constants";
 import {
@@ -12,6 +13,13 @@ import { WorkspaceMemberListQuery } from "../workspace-members/dto";
 import { WorkspaceMemberRepository } from "../workspace-members/repository";
 import { WorkspaceListQuery } from "./dto";
 import { WorkspaceRepository } from "./repository";
+import { deleteFromSeaweed, uploadToSeaweed } from "../../pkg/seaweedfs";
+import logger from "../../shared/utils/logger.util";
+
+type WorkspaceLogoFile = Pick<
+  Express.Multer.File,
+  "originalname" | "mimetype" | "buffer"
+>;
 
 export class WorkspaceService {
   private readonly repository: WorkspaceRepository;
@@ -51,6 +59,7 @@ export class WorkspaceService {
 
   async create(
     input: Partial<Workspace> & Pick<Workspace, "name" | "slug">,
+    file?: WorkspaceLogoFile,
   ): Promise<Workspace> {
     if (!input.slug) {
       throw new AppError(
@@ -62,9 +71,13 @@ export class WorkspaceService {
       throw existsError("workspace");
     }
 
+    const logoObjectName = file ? await this.uploadLogo(file) : null;
     try {
-      return await this.repository.save(this.repository.create(input));
+      return await this.repository.save(
+        this.repository.create({ ...input, logo_url: logoObjectName }),
+      );
     } catch (error) {
+      if (logoObjectName) await this.removeLogo(logoObjectName);
       if (this.isUniqueConstraintError(error)) {
         throw existsError("workspace");
       }
@@ -72,7 +85,11 @@ export class WorkspaceService {
     }
   }
 
-  async update(id: string, input: Partial<Workspace>): Promise<Workspace> {
+  async update(
+    id: string,
+    input: Partial<Workspace>,
+    file?: WorkspaceLogoFile,
+  ): Promise<Workspace> {
     const workspace = await this.findById(id);
 
     if (input.name !== undefined && !input.slug) {
@@ -89,22 +106,36 @@ export class WorkspaceService {
       throw existsError("workspace");
     }
 
+    const previousLogo = workspace.logo_url;
+    const uploadedLogo = file ? await this.uploadLogo(file) : undefined;
+
     if (input.name !== undefined) workspace.name = input.name;
     if (input.slug !== undefined) workspace.slug = input.slug;
-    if (input.logo_url !== undefined) workspace.logo_url = input.logo_url;
+    if (uploadedLogo !== undefined) workspace.logo_url = uploadedLogo;
 
+    let updatedWorkspace: Workspace;
     try {
-      return await this.repository.save({
+      updatedWorkspace = await this.repository.save({
         ...workspace,
         updated_at: input.updated_at ?? workspace.updated_at,
         updated_by: input.updated_by ?? workspace.updated_by,
       });
     } catch (error) {
+      if (uploadedLogo) await this.removeLogo(uploadedLogo);
       if (this.isUniqueConstraintError(error)) {
         throw existsError("workspace");
       }
       throw error;
     }
+
+    if (
+      uploadedLogo &&
+      previousLogo?.startsWith("workspaces/logos/") &&
+      previousLogo !== uploadedLogo
+    ) {
+      await this.removeLogo(previousLogo);
+    }
+    return updatedWorkspace;
   }
 
   async delete(id: string, audit: Partial<Workspace>): Promise<void> {
@@ -124,6 +155,36 @@ export class WorkspaceService {
         error.driverError.code as string | number,
       )
     );
+  }
+
+  private async uploadLogo(file: WorkspaceLogoFile): Promise<string> {
+    const extension = file.originalname.split(".").pop()?.toLowerCase();
+    if (!extension || !["jpg", "jpeg", "png"].includes(extension)) {
+      throw new AppError(
+        "Logo workspace hanya boleh berupa JPG, JPEG, atau PNG.",
+        HTTP_STATUS.BAD_REQUEST,
+      );
+    }
+
+    const objectName = `workspaces/logos/${randomUUID()}.${extension}`;
+    await uploadToSeaweed({
+      key: objectName,
+      body: file.buffer,
+      contentType: file.mimetype,
+    });
+    return objectName;
+  }
+
+  private async removeLogo(objectName: string): Promise<void> {
+    try {
+      await deleteFromSeaweed(objectName);
+    } catch (error) {
+      logger.error(
+        `[Workspace] Failed to remove logo '${objectName}': ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
   }
 }
 

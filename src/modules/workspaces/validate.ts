@@ -2,7 +2,6 @@ import { body, param } from "express-validator";
 import { createSlug } from "../../shared/utils/helper";
 import { WORKSPACE_SORT_FIELDS } from "./dto";
 import {
-  atLeastOneOf,
   listQueryValidation,
   maxLength,
   mustText,
@@ -29,12 +28,6 @@ const nameValidation = (optional = false) => {
     .custom((name: string) => Boolean(createSlug(name)))
     .withMessage(t("error.default.invalid_workspace_name"));
 };
-
-const logoUrlValidation = () =>
-  body("logo_url")
-    .optional({ nullable: true })
-    .isString()
-    .withMessage(mustText("logo_url"));
 
 export const workspaceListValidation = listQueryValidation(
   WORKSPACE_SORT_FIELDS,
@@ -63,16 +56,12 @@ export const workspaceAddMembersValidation = [
   body("user_ids.*").isUUID().withMessage(mustUUID("user_ids")),
 ];
 
-export const workspaceCreateValidation = [
-  nameValidation(),
-  logoUrlValidation(),
-];
+export const workspaceCreateValidation = [nameValidation()];
 
 export const workspaceUpdateValidation = [
   nameValidation(true),
-  logoUrlValidation(),
-  atLeastOneOf(
-    ["name", "logo_url"],
-    t("error.default.required", { m: "name atau logo_url" }),
-  ),
+  body().custom((_value, { req }) =>
+    req.body?.name !== undefined || req["file"] !== undefined,
+  )
+    .withMessage(t("error.default.required", { m: "name atau file_logo" })),
 ];

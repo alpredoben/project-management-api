@@ -9,7 +9,7 @@ import {
   createPasswordResetUrl,
   createVerificationUrl,
 } from "../../shared/utils/helper";
-import { minioService } from "../../pkg/minio";
+import { deleteFromSeaweed, uploadToSeaweed } from "../../pkg/seaweedfs";
 import { OpenDataSource } from "../../database/data-source";
 import { User } from "../../database/entities/user.entity";
 import { Task } from "../../database/entities/task.entity";
@@ -88,8 +88,10 @@ export class UploadFileSubscriber {
     if (!user) throw new Error("Active user for avatar upload was not found.");
 
     const buffer = this.decodeFile(data.content_base64, data.file_size);
-    await minioService.uploadFile(data.object_name, buffer, undefined, {
-      "Content-Type": data.file_type,
+    await uploadToSeaweed({
+      key: data.object_name,
+      body: buffer,
+      contentType: data.file_type,
     });
 
     try {
@@ -128,8 +130,10 @@ export class UploadFileSubscriber {
     }
 
     const buffer = this.decodeFile(data.content_base64, data.file_size);
-    await minioService.uploadFile(data.object_name, buffer, undefined, {
-      "Content-Type": data.file_type,
+    await uploadToSeaweed({
+      key: data.object_name,
+      body: buffer,
+      contentType: data.file_type,
     });
 
     const attachments = OpenDataSource.getRepository(TaskAdditionalAttachment);
@@ -191,7 +195,7 @@ export class UploadFileSubscriber {
 
   private static async removeUploadedFile(objectName: string): Promise<void> {
     try {
-      await minioService.deleteFile(objectName);
+      await deleteFromSeaweed(objectName);
     } catch (error) {
       logger.error(
         `[${this.LOG_TITLE}] Failed to clean up uploaded file: ${
