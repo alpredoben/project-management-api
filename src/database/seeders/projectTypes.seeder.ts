@@ -58,4 +58,4 @@ export class ProjectTypeSeeder {
   }
 }
 
-export const projectType = new ProjectTypeSeeder();
+export const projectTypeSeeder = new ProjectTypeSeeder();

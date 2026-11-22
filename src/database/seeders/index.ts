@@ -1,8 +1,10 @@
 import { OpenDataSource } from "../data-source";
 import { positionSeeder } from "./position.seeder";
-import { projectSeeder } from "./projectStatus.seeder";
-import { projectType } from "./projectTypes.seeder";
+import { projectStatusSeeder } from "./projectStatus.seeder";
+import { projectTypeSeeder } from "./projectTypes.seeder";
 import { rolesSeeder } from "./roles.seeder";
+import { taskStatusSeeder } from "./taskStatus.seeder";
+import { taskTypeSeeder } from "./taskType.seeder";
 import { userSeeder } from "./user.seeder";
 
 const runSeeders = async (): Promise<void> => {
@@ -12,8 +14,10 @@ const runSeeders = async (): Promise<void> => {
       await positionSeeder.seed(manager);
       await rolesSeeder.seed(manager);
       await userSeeder.seed(manager);
-      await projectSeeder.seed(manager);
-      await projectType.seed(manager)
+      await projectStatusSeeder.seed(manager);
+      await projectTypeSeeder.seed(manager);
+      await taskStatusSeeder.seed(manager);
+      await taskTypeSeeder.seed(manager);
     });
     console.info("Database seeders completed successfully.");
   } finally {

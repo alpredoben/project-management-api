@@ -2,7 +2,7 @@ import { In_DTO_ListQuery } from "../../interfaces/dto.interface";
 
 export const TASK_TYPE_SORT_FIELDS = [
   "name",
-  "icon",
+  "description",
   "created_at",
   "updated_at",
 ] as const;

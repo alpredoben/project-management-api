@@ -24,14 +24,14 @@ export class TaskTypeController {
   create = handle(HTTP_STATUS.CREATED, "created", "jenis tugas", (req) =>
     service.create({
       name: req.body.name,
-      icon: req.body.icon ?? null,
+      description: req.body.description ?? null,
       ...makeBaseAudit(req, "create"),
     }),
   );
 
   update = handle(HTTP_STATUS.OK, "updated", "jenis tugas", (req) =>
     service.update(reqIdParam(req), {
-      ...pick(req.body, ["name", "icon"]),
+      ...pick(req.body, ["name", "description"]),
       ...makeBaseAudit(req, "update"),
     }),
   );

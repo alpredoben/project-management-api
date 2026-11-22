@@ -35,19 +35,13 @@ export const config = {
     socketUrl: getEnv("SOCKET_URL", "http://localhost:8017"),
   },
   pkg: {
-    seaweedfs: {
-      host: getEnv("SEAWEEDFS_HOST", "localhost"),
-      port: getEnv("SEAWEEDFS_PORT", "8333"),
-      endpoint: {
-        public: getEnv("SEAWEEDFS_PUBLIC_ENDPOINT", "http://localhost:8333"),
-        private: getEnv("SEAWEEDFS_ENDPOINT", "http://localhost:8333"),
-      },
-      credential: {
-        user: getEnv("SEAWEEDFS_ACCESS_KEY", "admin"),
-        password: getEnv("SEAWEEDFS_SECRET_KEY", "password"),
-      },
-      region: getEnv("SEAWEEDFS_REGION", "password"),
-      bucket: getEnv("SEAWEEDFS_BUCKET", "password"),
+    swagger: {
+      title: getEnv("SWAGGER_TITLE", "REST API Index (PT. PLN Services)"),
+      version: getEnv("SWAGGER_VERSION", "1.0.0"),
+      description: getEnv(
+        "SWAGGER_DESCRIPTION",
+        "Dokumentasi REST API Aplikasi Inventory Nusadaya Excellence",
+      ),
     },
     storage: {
       root_path: getEnv('STORAGE_FILE_ROOT', 'public/storage'),

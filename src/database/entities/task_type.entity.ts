@@ -11,6 +11,6 @@ export class TaskType extends AuditBaseEntity {
   @Column({ type: 'varchar', length: 100, unique: true, nullable: false })
   name!: string;
 
-  @Column({ type: 'varchar', length: 50, nullable: true })
-  icon!: string | null;
+  @Column({ name: 'description', type: 'text', nullable: true })
+  description!: string | null;
 }

@@ -53,26 +53,26 @@ export class ProjectTypeService {
     id: string,
     input: Partial<ProjectType>,
   ): Promise<Partial<ProjectType>> {
-    const projectType = await this.findById(id);
+    const found = await this.findById(id);
 
     if (
       input.name !== undefined &&
-      input.name !== projectType.name &&
+      input.name !== found.name &&
       (await this.repository.findByName(input.name))
     ) {
       throw existsError("project type");
     }
 
-    if (input.name !== undefined) projectType.name = input.name;
+    if (input.name !== undefined) found.name = input.name;
     if (input.description !== undefined) {
-      projectType.description = input.description;
+      found.description = input.description;
     }
 
     try {
       const result = await this.repository.save({
-        ...projectType,
-        updated_at: input.updated_at ?? projectType.updated_at,
-        updated_by: input.updated_by ?? projectType.updated_by,
+        ...found,
+        updated_at: input.updated_at ?? found.updated_at,
+        updated_by: input.updated_by ?? found.updated_by,
       });
       return this.makeObject(result);
     } catch (error) {

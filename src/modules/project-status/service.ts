@@ -54,27 +54,27 @@ export class ProjectStatusService {
     id: string,
     input: Partial<ProjectStatus>,
   ): Promise<Partial<ProjectStatus>> {
-    const status = await this.findById(id);
+    const found = await this.findById(id);
 
     if (
       input.name !== undefined &&
-      input.name !== status.name &&
+      input.name !== found.name &&
       (await this.repository.findByName(input.name))
     ) {
       throw existsError("project status");
     }
 
-    if (input.name !== undefined) status.name = input.name;
-    if (input.color_code !== undefined) status.color_code = input.color_code;
+    if (input.name !== undefined) found.name = input.name;
+    if (input.color_code !== undefined) found.color_code = input.color_code;
     if (input.sequence_order !== undefined) {
-      status.sequence_order = input.sequence_order;
+      found.sequence_order = input.sequence_order;
     }
 
     try {
       const result = await this.repository.save({
-        ...status,
-        updated_at: input.updated_at ?? status.updated_at,
-        updated_by: input.updated_by ?? status.updated_by,
+        ...found,
+        updated_at: input.updated_at ?? found.updated_at,
+        updated_by: input.updated_by ?? found.updated_by,
       });
 
       return this.makeObject(result);

@@ -22,6 +22,7 @@ export class TaskStatusRepository {
         "taskStatus.name",
         "taskStatus.color_code",
         "taskStatus.sequence_order",
+        "taskStatus.description",
         "taskStatus.created_at",
         "taskStatus.updated_at",
       ]);

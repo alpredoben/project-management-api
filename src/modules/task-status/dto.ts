@@ -4,7 +4,7 @@ export const TASK_STATUS_SORT_FIELDS = [
   "name",
   "color_code",
   "sequence_order",
-  "is_closed",
+  "description",
   "created_at",
   "updated_at",
 ] as const;

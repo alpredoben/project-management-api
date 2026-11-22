@@ -78,4 +78,4 @@ export class ProjectStatusSeeder {
   }
 }
 
-export const projectSeeder = new ProjectStatusSeeder();
+export const projectStatusSeeder = new ProjectStatusSeeder();

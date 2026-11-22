@@ -20,7 +20,7 @@ export class TaskTypeRepository {
       .select([
         "taskType.id",
         "taskType.name",
-        "taskType.icon",
+        "taskType.description",
         "taskType.created_at",
         "taskType.updated_at",
       ]);
@@ -41,7 +41,16 @@ export class TaskTypeRepository {
   }
 
   findById(id: string): Promise<TaskType | null> {
-    return this.taskTypes.findOne({ where: { id } });
+    return this.taskTypes.findOne({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        created_at: true,
+        updated_at: true,
+      }
+    });
   }
 
   findByName(name: string): Promise<TaskType | null> {

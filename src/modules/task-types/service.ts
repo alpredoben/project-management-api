@@ -39,24 +39,24 @@ export class TaskTypeService {
   }
 
   async update(id: string, input: Partial<TaskType>): Promise<TaskType> {
-    const taskType = await this.findById(id);
+    const found = await this.findById(id);
 
     if (
       input.name !== undefined &&
-      input.name !== taskType.name &&
+      input.name !== found.name &&
       (await this.repository.findByName(input.name))
     ) {
       throw existsError("jenis tugas");
     }
 
-    if (input.name !== undefined) taskType.name = input.name;
-    if (input.icon !== undefined) taskType.icon = input.icon;
+    if (input.name !== undefined) found.name = input.name;
+    if (input.description !== undefined) found.description = input.description;
 
     try {
       return await this.repository.save({
-        ...taskType,
-        updated_at: input.updated_at ?? taskType.updated_at,
-        updated_by: input.updated_by ?? taskType.updated_by,
+        ...found,
+        updated_at: input.updated_at ??  found.updated_at,
+        updated_by: input.updated_by ?? found.updated_by,
       });
     } catch (error) {
       if (this.isUniqueConstraintError(error)) {
@@ -66,9 +66,18 @@ export class TaskTypeService {
     }
   }
 
-  async delete(id: string, audit: Partial<TaskType>): Promise<void> {
-    const taskType = await this.findById(id);
-    await this.repository.softDelete({ ...taskType, ...audit });
+  async delete(id: string, audit: Partial<TaskType>): Promise<{id: string, name: string}> {
+     try {
+      const result = await this.findById(id);
+      await this.repository.softDelete({ ...result, ...audit });
+      return {
+        id: result.id,
+        name: result.name,
+      }
+    } catch (error) {
+      throw error
+    }
+
   }
 
   private isUniqueConstraintError(error: unknown): boolean {
