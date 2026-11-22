@@ -49,13 +49,9 @@ export const config = {
       region: getEnv("SEAWEEDFS_REGION", "password"),
       bucket: getEnv("SEAWEEDFS_BUCKET", "password"),
     },
-    swagger: {
-      title: getEnv("SWAGGER_TITLE", "REST API Index (PT. PLN Services)"),
-      version: getEnv("SWAGGER_VERSION", "1.0.0"),
-      description: getEnv(
-        "SWAGGER_DESCRIPTION",
-        "Dokumentasi REST API Aplikasi Inventory Nusadaya Excellence",
-      ),
+    storage: {
+      root_path: getEnv('STORAGE_FILE_ROOT', 'public/storage'),
+      bucket_name: 'pm-api-storage'
     },
     db: {
       driver: getEnv("DATABASE_DRIVER", "postgres"),

@@ -13,7 +13,10 @@ import { WorkspaceMemberListQuery } from "../workspace-members/dto";
 import { WorkspaceMemberRepository } from "../workspace-members/repository";
 import { WorkspaceListQuery } from "./dto";
 import { WorkspaceRepository } from "./repository";
-import { deleteFromSeaweed, uploadToSeaweed } from "../../pkg/seaweedfs";
+import {
+  deleteFromStorage,
+  uploadToStorageFile,
+} from "../../pkg/storageFile";
 import logger from "../../shared/utils/logger.util";
 
 type WorkspaceLogoFile = Pick<
@@ -167,7 +170,7 @@ export class WorkspaceService {
     }
 
     const objectName = `workspaces/logos/${randomUUID()}.${extension}`;
-    await uploadToSeaweed({
+    await uploadToStorageFile({
       key: objectName,
       body: file.buffer,
       contentType: file.mimetype,
@@ -177,7 +180,7 @@ export class WorkspaceService {
 
   private async removeLogo(objectName: string): Promise<void> {
     try {
-      await deleteFromSeaweed(objectName);
+      await deleteFromStorage(objectName);
     } catch (error) {
       logger.error(
         `[Workspace] Failed to remove logo '${objectName}': ${

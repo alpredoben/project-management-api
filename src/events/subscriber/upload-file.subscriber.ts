@@ -9,7 +9,10 @@ import {
   createPasswordResetUrl,
   createVerificationUrl,
 } from "../../shared/utils/helper";
-import { deleteFromSeaweed, uploadToSeaweed } from "../../pkg/seaweedfs";
+import {
+  deleteFromStorage,
+  uploadToStorageFile,
+} from "../../pkg/storageFile";
 import { OpenDataSource } from "../../database/data-source";
 import { User } from "../../database/entities/user.entity";
 import { Task } from "../../database/entities/task.entity";
@@ -88,7 +91,7 @@ export class UploadFileSubscriber {
     if (!user) throw new Error("Active user for avatar upload was not found.");
 
     const buffer = this.decodeFile(data.content_base64, data.file_size);
-    await uploadToSeaweed({
+    await uploadToStorageFile({
       key: data.object_name,
       body: buffer,
       contentType: data.file_type,
@@ -130,7 +133,7 @@ export class UploadFileSubscriber {
     }
 
     const buffer = this.decodeFile(data.content_base64, data.file_size);
-    await uploadToSeaweed({
+    await uploadToStorageFile({
       key: data.object_name,
       body: buffer,
       contentType: data.file_type,
@@ -195,7 +198,7 @@ export class UploadFileSubscriber {
 
   private static async removeUploadedFile(objectName: string): Promise<void> {
     try {
-      await deleteFromSeaweed(objectName);
+      await deleteFromStorage(objectName);
     } catch (error) {
       logger.error(
         `[${this.LOG_TITLE}] Failed to clean up uploaded file: ${
