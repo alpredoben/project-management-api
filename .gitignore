@@ -18,4 +18,4 @@ package-lock.json
 
 grafana
 
-public/storage/*
+public/storage/*public/storage/*
