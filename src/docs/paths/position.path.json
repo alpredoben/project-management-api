@@ -1,19 +1,19 @@
 {
-  "/project-member/list": {
+  "/position/list": {
     "get": {
-      "tags": ["Project Member"],
-      "summary": "List project members",
+      "tags": ["Position"],
+      "summary": "List positions",
       "security": [{ "bearerAuth": [] }],
       "parameters": [
         { "name": "page", "in": "query", "default": 1, "schema": { "type": "integer", "minimum": 1 } },
         { "name": "limit", "in": "query", "default": 10, "schema": { "type": "integer", "minimum": 1, "maximum": 100 } },
         { "name": "search", "in": "query", "schema": { "type": "string" } },
-        { "name": "sort_by", "in": "query", "schema": { "type": "string", "enum": ["project_id", "user_id", "position_id", "created_at", "updated_at"] } },
+        { "name": "sort_by", "in": "query", "schema": { "type": "string", "enum": ["name", "slug", "created_at", "updated_at"] } },
         { "name": "order_by", "in": "query", "schema": { "type": "string", "enum": ["ASC", "DESC"] } }
       ],
       "responses": {
         "200": {
-          "description": "Paginated project members with project, user, and position details.",
+          "description": "Paginated positions.",
           "content": {
             "application/json": {
               "schema": { "$ref": "#/components/schemas/In_PaginationResponse" }
@@ -23,58 +23,57 @@
       }
     }
   },
-  "/project-member/find/{id}": {
+  "/position/find/{id}": {
     "get": {
-      "tags": ["Project Member"],
-      "summary": "Find project member by ID",
+      "tags": ["Position"],
+      "summary": "Find position by ID",
       "security": [{ "bearerAuth": [] }],
       "parameters": [
         { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
       ],
       "responses": {
         "200": {
-          "description": "Project member found.",
+          "description": "Position found.",
           "content": {
             "application/json": {
               "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
             }
           }
         },
-        "404": { "description": "Project member not found." }
+        "404": { "description": "Position not found." }
       }
     }
   },
-  "/project-member/create": {
+  "/position/create": {
     "post": {
-      "tags": ["Project Member"],
-      "summary": "Create project member",
+      "tags": ["Position"],
+      "summary": "Create position",
       "security": [{ "bearerAuth": [] }],
       "requestBody": {
         "required": true,
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/CreateProjectMemberDto" }
+            "schema": { "$ref": "#/components/schemas/CreatePositionDto" }
           }
         }
       },
       "responses": {
         "201": {
-          "description": "Project member created or reactivated.",
+          "description": "Position created.",
           "content": {
             "application/json": {
               "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
             }
           }
         },
-        "404": { "description": "Project, active user, or position not found." },
-        "409": { "description": "User is already a member of this project." }
+        "409": { "description": "Position name or slug already exists." }
       }
     }
   },
-  "/project-member/update/{id}": {
+  "/position/update/{id}": {
     "put": {
-      "tags": ["Project Member"],
-      "summary": "Update project member",
+      "tags": ["Position"],
+      "summary": "Update position",
       "security": [{ "bearerAuth": [] }],
       "parameters": [
         { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
@@ -83,42 +82,42 @@
         "required": true,
         "content": {
           "application/json": {
-            "schema": { "$ref": "#/components/schemas/UpdateProjectMemberDto" }
+            "schema": { "$ref": "#/components/schemas/UpdatePositionDto" }
           }
         }
       },
       "responses": {
         "200": {
-          "description": "Project member updated.",
+          "description": "Position updated.",
           "content": {
             "application/json": {
               "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
             }
           }
         },
-        "404": { "description": "Project member or referenced project, active user, or position not found." },
-        "409": { "description": "User is already a member of this project." }
+        "404": { "description": "Position not found." },
+        "409": { "description": "Position name or slug already exists." }
       }
     }
   },
-  "/project-member/delete/{id}": {
+  "/position/delete/{id}": {
     "delete": {
-      "tags": ["Project Member"],
-      "summary": "Delete project member",
+      "tags": ["Position"],
+      "summary": "Delete position",
       "security": [{ "bearerAuth": [] }],
       "parameters": [
         { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
       ],
       "responses": {
         "200": {
-          "description": "Project member soft-deleted.",
+          "description": "Position soft-deleted.",
           "content": {
             "application/json": {
               "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
             }
           }
         },
-        "404": { "description": "Project member not found." }
+        "404": { "description": "Position not found." }
       }
     }
   }

@@ -51,14 +51,14 @@ export class WorkspaceService {
     return this.workspaceMemberRepository.fetchByWorkspaceId(id, query);
   }
 
-  async addMembers(
-    id: string,
-    userIds: string[],
-    audit: Partial<WorkspaceMember>,
-  ): Promise<void> {
-    await this.findById(id);
-    await this.workspaceMemberRepository.addMembers(id, userIds, audit);
-  }
+  // async addMembers(
+  //   id: string,
+  //   userIds: string[],
+  //   audit: Partial<WorkspaceMember>,
+  // ): Promise<void> {
+  //   await this.findById(id);
+  //   await this.workspaceMemberRepository.addMembers(id, userIds, audit);
+  // }
 
   async create(
     input: Partial<Workspace> & Pick<Workspace, "name" | "slug">,

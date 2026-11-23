@@ -1,48 +1,45 @@
 import { Router } from "express";
 import { authMiddleware } from "../../middleware/auth.middleware";
 import { validationMiddleware as validate } from "../../middleware/validation.middleware";
-import { ProjectMemberController } from "./controller";
+import { PositionController } from "./controller";
 import {
-  projectMemberCreateValidation,
-  projectMemberIdValidation,
-  projectMemberListValidation,
-  projectMemberUpdateValidation,
+  positionCreateValidation,
+  positionIdValidation,
+  positionListValidation,
+  positionUpdateValidation,
 } from "./validate";
 
 const router = Router();
-const controller = new ProjectMemberController();
+const controller = new PositionController();
 
 router.get(
   "/list",
   authMiddleware,
-  validate(projectMemberListValidation),
+  validate(positionListValidation),
   controller.fetchPagination,
 );
 router.get(
   "/find/:id",
   authMiddleware,
-  validate(projectMemberIdValidation),
+  validate(positionIdValidation),
   controller.findById,
 );
 router.post(
   "/create",
   authMiddleware,
-  validate(projectMemberCreateValidation),
+  validate(positionCreateValidation),
   controller.create,
 );
 router.put(
   "/update/:id",
   authMiddleware,
-  validate([
-    ...projectMemberIdValidation,
-    ...projectMemberUpdateValidation,
-  ]),
+  validate([...positionIdValidation, ...positionUpdateValidation]),
   controller.update,
 );
 router.delete(
   "/delete/:id",
   authMiddleware,
-  validate(projectMemberIdValidation),
+  validate(positionIdValidation),
   controller.delete,
 );
 

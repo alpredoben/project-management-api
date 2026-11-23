@@ -10,6 +10,7 @@ import { loggerMiddleware } from './middleware/logger.middleware';
 import path from 'path';
 import { errorMiddleware } from './middleware/error.middleware';
 import { HTTP_STATUS } from './shared/constants';
+import { getStorageRootPath } from './pkg/storageFile';
 
 class App {
   public expressApp: Application;
@@ -32,6 +33,7 @@ class App {
     this.expressApp.set('view engine', 'ejs');
     this.expressApp.set('views', path.join(__dirname, '../views'));
     this.expressApp.use(express.static(path.join(__dirname, '../public')));
+    this.expressApp.use('/storage', express.static(getStorageRootPath()));
   }
 
   private initializeRateLimiter(): void {

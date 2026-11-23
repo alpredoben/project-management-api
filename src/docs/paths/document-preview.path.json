@@ -1,0 +1,46 @@
+{
+  "/document-preview/access-full-url": {
+    "get": {
+      "tags": ["Document Preview"],
+      "summary": "Build a public URL for a stored file",
+      "description": "Accepts a relative storage file path and returns its public URL. Absolute URLs are not accepted.",
+      "security": [{ "bearerAuth": [] }],
+      "parameters": [
+        {
+          "name": "url",
+          "in": "query",
+          "required": true,
+          "description": "Relative file path returned by the upload API. URL-encode the value when making the request.",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "example": "workspaces/logos/abc.png"
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Public URL created.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentPreviewAccessFullUrlResponse"
+              }
+            }
+          }
+        },
+        "401": { "description": "Authentication required." },
+        "400": { "description": "The file path is invalid." },
+        "422": {
+          "description": "The url query parameter is missing or invalid.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -8,7 +8,7 @@ export class TaskStatus extends AuditBaseEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ type: 'varchar', length: 100, unique: true, nullable: false })
+  @Column({ type: 'varchar', length: 100, nullable: false })
   name!: string;
 
   @Column({ name: 'color_code', type: 'varchar', length: 7, default: '#FFFFFF' })

@@ -35,9 +35,7 @@ export class WorkspaceMemberController {
         workspace_id: req.body.workspace_id,
         user_id: req.body.user_id,
         position_id: req.body.position_id ?? null,
-        ...(req.body.joined_at !== undefined
-          ? { joined_at: new Date(req.body.joined_at) }
-          : {}),
+        joined_at: new Date(),
         ...makeBaseAudit(req, "create"),
       }),
   );
@@ -49,9 +47,6 @@ export class WorkspaceMemberController {
     (req) =>
       service.update(reqIdParam(req), {
         ...pick(req.body, ["workspace_id", "user_id", "position_id"]),
-        ...(req.body.joined_at !== undefined
-          ? { joined_at: new Date(req.body.joined_at) }
-          : {}),
         ...makeBaseAudit(req, "update"),
       }),
   );

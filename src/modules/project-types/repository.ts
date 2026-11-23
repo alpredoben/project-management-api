@@ -1,4 +1,4 @@
-import { Repository } from "typeorm";
+import { IsNull, Repository } from "typeorm";
 import { OpenDataSource } from "../../database/data-source";
 import { ProjectType } from "../../database/entities/project_type.entity";
 import { In_API_AttributMeta } from "../../interfaces/responseApi.interface";
@@ -23,7 +23,8 @@ export class ProjectTypeRepository {
         "p.description",
         "p.created_at",
         "p.updated_at",
-      ]);
+      ])
+      .where(`p.deleted_at IS NULL`);
 
     if (query.search) {
       queryBuilder.andWhere("LOWER(p.name) LIKE LOWER(:search)", {
@@ -42,7 +43,7 @@ export class ProjectTypeRepository {
 
   findById(id: string): Promise<ProjectType | null> {
     return this.projectTypes.findOne({
-      where: { id },
+      where: { id, deleted_at: IsNull() },
       select: {
         id: true,
         name: true,
@@ -55,7 +56,7 @@ export class ProjectTypeRepository {
 
   findByName(name: string): Promise<ProjectType | null> {
     return this.projectTypes.findOne({
-      where: { name },
+      where: { name, deleted_at: IsNull() },
       select: ["id"],
     });
   }

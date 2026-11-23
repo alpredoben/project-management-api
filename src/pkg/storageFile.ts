@@ -10,6 +10,10 @@ const storageRoot = path.resolve(
 );
 const defaultBucket = config.pkg.storage.bucket_name;
 
+export function getStorageRootPath(): string {
+  return storageRoot;
+}
+
 export interface UploadStorageFileParams {
   key: string;
   body: Buffer | Uint8Array | string;

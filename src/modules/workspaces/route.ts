@@ -53,11 +53,11 @@ router.get(
   validate([...workspaceIdValidation, ...workspaceMembersListValidation]),
   controller.fetchMembers,
 );
-router.put(
-  "/:id/add-update-members",
-  authMiddleware,
-  validate([...workspaceIdValidation, ...workspaceAddMembersValidation]),
-  controller.addMembers,
-);
+// router.put(
+//   "/:id/add-update-members",
+//   authMiddleware,
+//   validate([...workspaceIdValidation, ...workspaceAddMembersValidation]),
+//   controller.addMembers,
+// );
 
 export default router;

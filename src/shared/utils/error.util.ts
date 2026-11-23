@@ -34,3 +34,9 @@ export const existsError = (label: string): AppError =>
     i18next.t("error.default.exists", { m: label }),
     HTTP_STATUS.CONFLICT,
   );
+
+export const badError = (label: string): AppError =>
+  new AppError(
+    i18next.t("error.default.bad_request", { m: label }),
+    HTTP_STATUS.BAD_REQUEST,
+  );

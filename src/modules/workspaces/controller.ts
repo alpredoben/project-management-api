@@ -98,15 +98,15 @@ export class WorkspaceController {
     }
   };
 
-  addMembers = handle(
-    HTTP_STATUS.OK,
-    "updated",
-    "anggota workspace",
-    (req) =>
-      service.addMembers(
-        reqIdParam(req),
-        req.body.user_ids,
-        makeBaseAudit(req, "create"),
-      ),
-  );
+  // addMembers = handle(
+  //   HTTP_STATUS.OK,
+  //   "updated",
+  //   "anggota workspace",
+  //   (req) =>
+  //     service.addMembers(
+  //       reqIdParam(req),
+  //       req.body.user_ids,
+  //       makeBaseAudit(req, "create"),
+  //     ),
+  // );
 }

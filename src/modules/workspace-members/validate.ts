@@ -24,11 +24,6 @@ const positionIdValidation = () =>
     .isUUID()
     .withMessage(mustUUID("position_id"));
 
-const joinedAtValidation = () =>
-  body("joined_at")
-    .optional()
-    .isISO8601()
-    .withMessage(t("error.default.invalidFormat", { m: "joined_at" }));
 
 export const workspaceMemberListValidation = listQueryValidation(
   WORKSPACE_MEMBER_SORT_FIELDS,
@@ -42,18 +37,16 @@ export const workspaceMemberCreateValidation = [
   uuidValidation("workspace_id"),
   uuidValidation("user_id"),
   positionIdValidation(),
-  joinedAtValidation(),
 ];
 
 export const workspaceMemberUpdateValidation = [
   uuidValidation("workspace_id", true),
   uuidValidation("user_id", true),
   positionIdValidation(),
-  joinedAtValidation(),
   atLeastOneOf(
-    ["workspace_id", "user_id", "position_id", "joined_at"],
+    ["workspace_id", "user_id", "position_id", ],
     t("error.default.required", {
-      m: "workspace_id, user_id, position_id, atau joined_at",
+      m: "workspace_id, user_id atau position_id",
     }),
   ),
 ];

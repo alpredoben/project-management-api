@@ -1,4 +1,4 @@
-import { Repository } from "typeorm";
+import { IsNull, Repository } from "typeorm";
 import { OpenDataSource } from "../../database/data-source";
 import { Milestone } from "../../database/entities/milestone.entity";
 import { In_API_AttributMeta } from "../../interfaces/responseApi.interface";
@@ -37,7 +37,8 @@ export class MilestoneRepository {
         "milestone.updated_at",
       ])
       .leftJoin("milestone.project", "project")
-      .addSelect(["project.id", "project.name", "project.key"]);
+      .addSelect(["project.id", "project.name", "project.key"])
+      .where("milestone.deleted_at IS NULL");
 
     if (query.search) {
       queryBuilder.andWhere(
@@ -61,7 +62,7 @@ export class MilestoneRepository {
   }
 
   findById(id: string): Promise<Milestone | null> {
-    return this.milestones.findOne({ where: { id } });
+    return this.milestones.findOne({ where: { id, deleted_at: IsNull() } });
   }
 
   create(data: Partial<Milestone>): Milestone {

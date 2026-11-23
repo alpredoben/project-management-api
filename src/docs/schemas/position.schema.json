@@ -1,0 +1,17 @@
+{
+  "CreatePositionDto": {
+    "type": "object",
+    "required": ["name"],
+    "properties": {
+      "name": { "type": "string", "maxLength": 150 },
+      "slug": { "type": "string", "maxLength": 150 }
+    }
+  },
+  "UpdatePositionDto": {
+    "type": "object",
+    "minProperties": 1,
+    "properties": {
+      "name": { "type": "string", "maxLength": 150 }
+    }
+  }
+}

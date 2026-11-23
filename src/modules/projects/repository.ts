@@ -1,4 +1,4 @@
-import { Repository } from "typeorm";
+import { IsNull, Repository } from "typeorm";
 import { OpenDataSource } from "../../database/data-source";
 import { Milestone } from "../../database/entities/milestone.entity";
 import { Project } from "../../database/entities/project.entity";
@@ -54,7 +54,7 @@ export class ProjectRepository {
         "projectStatus.name",
         "projectStatus.color_code",
         "projectStatus.sequence_order",
-      ]);
+      ]).where("project.deleted_at IS NULL");
 
     if (query.search) {
       queryBuilder.andWhere(
@@ -89,7 +89,7 @@ export class ProjectRepository {
         "milestone.updated_at",
       ])
       .leftJoin("milestone.project", "project")
-      .where("project.id = :projectId", { projectId });
+      .where("project.id = :projectId AND project.deleted_at IS NULL", { projectId });
 
     if (query.search) {
       queryBuilder.andWhere(
@@ -108,7 +108,7 @@ export class ProjectRepository {
   }
 
   findById(id: string): Promise<Project | null> {
-    return this.projects.findOne({ where: { id } });
+    return this.projects.findOne({ where: { id, deleted_at: IsNull() } });
   }
 
   create(data: Partial<Project>): Project {

@@ -1,4 +1,4 @@
-import { Repository } from "typeorm";
+import { IsNull, Repository } from "typeorm";
 import { OpenDataSource } from "../../database/data-source";
 import { TaskType } from "../../database/entities/task_type.entity";
 import { In_API_AttributMeta } from "../../interfaces/responseApi.interface";
@@ -23,7 +23,7 @@ export class TaskTypeRepository {
         "taskType.description",
         "taskType.created_at",
         "taskType.updated_at",
-      ]);
+      ]).where(`taskType.deleted_at IS NULL`);
 
     if (query.search) {
       queryBuilder.andWhere("LOWER(taskType.name) LIKE LOWER(:search)", {
@@ -42,7 +42,7 @@ export class TaskTypeRepository {
 
   findById(id: string): Promise<TaskType | null> {
     return this.taskTypes.findOne({
-      where: { id },
+      where: { id, deleted_at: IsNull() },
       select: {
         id: true,
         name: true,
@@ -55,7 +55,7 @@ export class TaskTypeRepository {
 
   findByName(name: string): Promise<TaskType | null> {
     return this.taskTypes.findOne({
-      where: { name },
+      where: { name, deleted_at: IsNull() },
       select: ["id"],
     });
   }

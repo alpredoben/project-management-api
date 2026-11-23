@@ -8,7 +8,7 @@ export class TaskType extends AuditBaseEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ type: 'varchar', length: 100, unique: true, nullable: false })
+  @Column({ type: 'varchar', length: 100, nullable: false })
   name!: string;
 
   @Column({ name: 'description', type: 'text', nullable: true })

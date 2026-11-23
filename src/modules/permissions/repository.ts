@@ -1,4 +1,4 @@
-import { Not, Repository } from "typeorm";
+import { IsNull, Not, Repository } from "typeorm";
 import { OpenDataSource } from "../../database/data-source";
 import { Permission } from "../../database/entities/permission.entity";
 import { In_API_AttributMeta } from "../../interfaces/responseApi.interface";
@@ -14,7 +14,7 @@ export class PermissionRepository {
 
   existNameById(id: string, name: string) {
     const exists = this.permissions.findOne({
-      where: [{ name, id: Not(id) }],
+      where: [{ name, id: Not(id), deleted_at: IsNull() }],
     });
 
     return exists;
@@ -32,7 +32,7 @@ export class PermissionRepository {
         "permission.description",
         "permission.created_at",
         "permission.updated_at",
-      ]);
+      ]).where("permission.deleted_at IS NULL");
 
     if (query.search) {
       queryBuilder.andWhere(
@@ -70,17 +70,18 @@ export class PermissionRepository {
           )`,
         "permission_items",
       )
+      .where("permission.deleted_at IS NULL")
       .groupBy("INITCAP(permission.module)")
       .orderBy("INITCAP(permission.module)", "ASC")
       .getRawMany();
   }
 
   findById(id: string): Promise<Permission | null> {
-    return this.permissions.findOne({ where: { id } });
+    return this.permissions.findOne({ where: { id, deleted_at: IsNull() } });
   }
 
   findByName(name: string): Promise<Permission | null> {
-    return this.permissions.findOne({ where: { name } });
+    return this.permissions.findOne({ where: { name, deleted_at: IsNull() } });
   }
 
   create(data: Partial<Permission>): Permission {

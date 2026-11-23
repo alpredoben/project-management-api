@@ -47,8 +47,8 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
     await queryRunner.query(`
       CREATE TABLE "positions" (
         "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-        "name" VARCHAR(150) UNIQUE NOT NULL,
-        "slug" VARCHAR(150) UNIQUE NOT NULL,
+        "name" VARCHAR(150)  NOT NULL,
+        "slug" VARCHAR(150)  NOT NULL,
         "created_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
         "created_by" UUID,
         "updated_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -106,7 +106,7 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
     await queryRunner.query(`
       CREATE TABLE "project_types" (
         "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-        "name" VARCHAR(100) UNIQUE NOT NULL,
+        "name" VARCHAR(100)  NOT NULL,
         "description" TEXT,
         "created_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
         "created_by" UUID,
@@ -120,7 +120,7 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
     await queryRunner.query(`
       CREATE TABLE "project_status" (
         "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-        "name" VARCHAR(100) UNIQUE NOT NULL,
+        "name" VARCHAR(100)  NOT NULL,
         "color_code" VARCHAR(7) DEFAULT '#FFFFFF',
         "sequence_order" INT DEFAULT 0,
         "description" TEXT DEFAULT NULL,
@@ -136,7 +136,7 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
     await queryRunner.query(`
       CREATE TABLE "task_types" (
         "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-        "name" VARCHAR(100) UNIQUE NOT NULL,
+        "name" VARCHAR(100)  NOT NULL,
         "description" TEXT DEFAULT NULL,
         "created_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
         "created_by" UUID,
@@ -150,7 +150,7 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
     await queryRunner.query(`
       CREATE TABLE "task_status" (
         "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-        "name" VARCHAR(100) UNIQUE NOT NULL,
+        "name" VARCHAR(100)  NOT NULL,
         "color_code" VARCHAR(7) DEFAULT '#FFFFFF',
         "sequence_order" INT DEFAULT 0,
         "description" TEXT DEFAULT NULL,
@@ -171,7 +171,7 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
       CREATE TABLE "workspaces" (
         "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
         "name" VARCHAR(150) NOT NULL,
-        "slug" VARCHAR(150) UNIQUE NOT NULL,
+        "slug" VARCHAR(150)  NOT NULL,
         "logo_url" TEXT,
         "created_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
         "created_by" UUID,
@@ -194,8 +194,7 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
         "updated_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
         "updated_by" UUID,
         "deleted_at" TIMESTAMP WITH TIME ZONE,
-        "deleted_by" UUID,
-        UNIQUE("workspace_id", "user_id")
+        "deleted_by" UUID
       );
     `);
 
@@ -216,22 +215,6 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
         "updated_by" UUID,
         "deleted_at" TIMESTAMP WITH TIME ZONE,
         "deleted_by" UUID
-      );
-    `);
-
-    await queryRunner.query(`
-      CREATE TABLE "project_members" (
-        "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-        "project_id" UUID REFERENCES "projects"("id") ON DELETE CASCADE,
-        "user_id" UUID REFERENCES "users"("id") ON DELETE CASCADE,
-        "role_id" UUID REFERENCES "roles"("id") ON DELETE SET NULL,
-        "created_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-        "created_by" UUID,
-        "updated_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-        "updated_by" UUID,
-        "deleted_at" TIMESTAMP WITH TIME ZONE,
-        "deleted_by" UUID,
-        UNIQUE("project_id", "user_id")
       );
     `);
 
@@ -293,8 +276,7 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
         "updated_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
         "updated_by" UUID,
         "deleted_at" TIMESTAMP WITH TIME ZONE,
-        "deleted_by" UUID,
-        UNIQUE("task_id", "user_id")
+        "deleted_by" UUID
       );
     `);
 
@@ -365,8 +347,7 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
         "updated_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
         "updated_by" UUID,
         "deleted_at" TIMESTAMP WITH TIME ZONE,
-        "deleted_by" UUID,
-        UNIQUE("task_id", "user_id")
+        "deleted_by" UUID
       );
     `);
 
@@ -380,8 +361,7 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
         "updated_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
         "updated_by" UUID,
         "deleted_at" TIMESTAMP WITH TIME ZONE,
-        "deleted_by" UUID,
-        UNIQUE("comment_id", "user_id")
+        "deleted_by" UUID
       );
     `);
 

@@ -7,9 +7,9 @@ export class Position extends AuditBaseEntity {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ type: 'varchar', length: 150, unique: true, nullable: false })
+  @Column({ type: 'varchar', length: 150,  nullable: false })
   name!: string;
 
-  @Column({ type: 'varchar', length: 150, unique: true, nullable: false })
+  @Column({ type: 'varchar', length: 150,  nullable: false })
   slug!: string;
 }

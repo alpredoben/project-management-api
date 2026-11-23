@@ -1,4 +1,4 @@
-import { Repository } from "typeorm";
+import { IsNull, Repository } from "typeorm";
 import { User } from "../../database/entities/user.entity";
 import { OpenDataSource } from "../../database/data-source";
 
@@ -10,19 +10,19 @@ export class AuthRepository {
   }
 
   findByEmail(email: string): Promise<User | null> {
-    return this.users.findOne({ where: { email } });
+    return this.users.findOne({ where: { email, deleted_at: IsNull() } });
   }
 
   findById(id: string, withRoles = false): Promise<User | null> {
     return this.users.findOne({
-      where: { id },
+      where: { id, deleted_at: IsNull() },
       relations: withRoles ? ["roles", "roles.permissions"] : undefined,
     });
   }
 
   async findByEmailOrNip(email: string, nip: string): Promise<User | null> {
     return this.users.findOne({
-      where: [{ email }, { nip }],
+      where: [{ email, deleted_at: IsNull() }, { nip, deleted_at: IsNull() }],
       select: ["id"],
     });
   }

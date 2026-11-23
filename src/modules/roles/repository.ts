@@ -1,4 +1,4 @@
-import { Not, Repository } from "typeorm";
+import { IsNull, Not, Repository } from "typeorm";
 import { OpenDataSource } from "../../database/data-source";
 import { Permission } from "../../database/entities/permission.entity";
 import { Role } from "../../database/entities/role.entity";
@@ -28,7 +28,7 @@ export class RoleRepository {
         "role.description",
         "role.created_at",
         "role.updated_at",
-      ]);
+      ]).where(`role.deleted_at IS NULL`);
 
     if (query.search) {
       queryBuilder.andWhere(
@@ -52,7 +52,7 @@ export class RoleRepository {
 
   existSlugById(id: string, slug: string) {
     const exists = this.roles.findOne({
-      where: [{ slug ,  id: Not(id) }],
+      where: [{ slug ,  id: Not(id), deleted_at: IsNull() }],
     });
 
     return exists;
@@ -60,7 +60,7 @@ export class RoleRepository {
 
   findById(id: string): Promise<Role | null> {
     return this.roles.findOne({
-      where: { id },
+      where: { id, deleted_at: IsNull() },
       select: {
         id: true,
         name: true,
@@ -80,11 +80,11 @@ export class RoleRepository {
   }
 
   findByName(name: string): Promise<Role | null> {
-    return this.roles.findOne({ where: { name }, select: ["id"] });
+    return this.roles.findOne({ where: { name, deleted_at: IsNull() }, select: ["id"] });
   }
 
   findBySlug(slug: string): Promise<Role | null> {
-    return this.roles.findOne({ where: { slug }, select: ["id"] });
+    return this.roles.findOne({ where: { slug, deleted_at: IsNull() }, select: ["id"] });
   }
 
   findPermissionsByIds(ids: string[]): Promise<Permission[]> {
@@ -92,6 +92,7 @@ export class RoleRepository {
     return this.permissions
       .createQueryBuilder("permission")
       .where("permission.id IN (:...ids)", { ids })
+      .where("permission.deleted_at IS NULL")
       .getMany();
   }
 

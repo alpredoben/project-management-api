@@ -1,0 +1,22 @@
+{
+  "DocumentPreviewAccessFullUrlResponse": {
+    "type": "object",
+    "properties": {
+      "success": { "type": "boolean", "example": true },
+      "message": { "type": "string", "example": "Data public URL berhasil diambil." },
+      "data": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "example": "http://localhost:8091/storage/pm-api-storage/workspaces/logos/abc.png"
+          }
+        },
+        "required": ["url"]
+      },
+      "timestamp": { "type": "string", "format": "date-time" }
+    },
+    "required": ["success", "message", "data", "timestamp"]
+  }
+}

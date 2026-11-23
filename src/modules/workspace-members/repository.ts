@@ -1,4 +1,9 @@
-import { Repository, SelectQueryBuilder } from "typeorm";
+import {
+  IsNull,
+  FindOptionsWhere,
+  Repository,
+  SelectQueryBuilder,
+} from "typeorm";
 import { OpenDataSource } from "../../database/data-source";
 import { WorkspaceMember } from "../../database/entities/workspace_members.entity";
 import { In_API_AttributMeta } from "../../interfaces/responseApi.interface";
@@ -30,29 +35,41 @@ export class WorkspaceMemberRepository {
     return this.fetchPaginated(queryBuilder, query);
   }
 
-  async addMembers(
-    workspaceId: string,
-    userIds: string[],
-    audit: Partial<WorkspaceMember>,
-  ): Promise<void> {
-    const values = [...new Set(userIds)].map((user_id) => ({
-      workspace_id: workspaceId,
-      user_id,
-      created_by: audit.created_by,
-      updated_by: audit.updated_by,
-      updated_at: audit.updated_at,
-    }));
+  async existUser(
+    where: FindOptionsWhere<WorkspaceMember>,
+  ): Promise<WorkspaceMember | null> {
+    if (!where || Object.keys(where).length === 0) {
+      return null;
+    }
 
-    await this.workspaceMembers
-      .createQueryBuilder()
-      .insert()
-      .into(WorkspaceMember)
-      .values(values)
-      .orUpdate(
-        ["deleted_at", "deleted_by", "updated_at", "updated_by"],
-        ["workspace_id", "user_id"],
+    const cleanWhere = Object.fromEntries(
+      Object.entries(where).filter(([, value]) => value !== undefined),
+    ) as FindOptionsWhere<WorkspaceMember>;
+
+    if (Object.keys(cleanWhere).length === 0) {
+      return null;
+    }
+
+    return this.workspaceMembers.findOne({
+      where: cleanWhere,
+    });
+  }
+
+  async existOnUpdateUser(id: string, input: Partial<WorkspaceMember>): Promise<WorkspaceMember | null> {
+    const findUser = await this.workspaceMembers
+      .createQueryBuilder('wm')
+      .where(
+        '((wm.workspace_id = :workspaceId AND wm.user_id = :userId) AND wm.id != :id)',
+        {
+          workspaceId: input.workspace_id,
+          userId: input.user_id,
+          id,
+        }
       )
-      .execute();
+      .andWhere('wm.deleted_at IS NULL')
+      .getOne();
+
+    return findUser; 
   }
 
   private createPaginationQuery(
@@ -69,9 +86,17 @@ export class WorkspaceMemberRepository {
         "workspaceMember.created_at",
         "workspaceMember.updated_at",
       ])
-      .leftJoin("workspaceMember.workspace", "workspace")
-      .leftJoin("workspaceMember.user", "user")
-      .leftJoin("workspaceMember.position", "position")
+      .leftJoin(
+        "workspaceMember.workspace",
+        "workspace",
+        "workspace.deleted_at IS NULL",
+      )
+      .leftJoin("workspaceMember.user", "user", "user.deleted_at IS NULL")
+      .leftJoin(
+        "workspaceMember.position",
+        "position",
+        "position.deleted_at IS NULL",
+      )
       .addSelect([
         "workspace.id",
         "workspace.name",
@@ -83,7 +108,8 @@ export class WorkspaceMemberRepository {
         "position.id",
         "position.name",
         "position.slug",
-      ]);
+      ])
+      .where("workspaceMember.deleted_at IS NULL");
 
     if (query.search) {
       queryBuilder.andWhere(
@@ -109,7 +135,32 @@ export class WorkspaceMemberRepository {
   }
 
   findById(id: string): Promise<WorkspaceMember | null> {
-    return this.workspaceMembers.findOne({ where: { id } });
+    return this.workspaceMembers.findOne({
+      where: { id, deleted_at: IsNull() },
+      relations: ["user", "position", "workspace"],
+      select: {
+        id: true,
+        workspace: {
+          id: true,
+          name: true,
+          logo_url: true,
+          slug: true,
+        },
+        user: {
+          id: true,
+          name: true,
+          nip: true,
+          email: true,
+        },
+        position: {
+          id: true,
+          name: true,
+          slug: true,
+        },
+        created_at: true,
+        updated_at: true,
+      },
+    });
   }
 
   create(data: Partial<WorkspaceMember>): WorkspaceMember {
