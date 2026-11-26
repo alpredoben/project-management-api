@@ -5,6 +5,23 @@ import { In_DTO_Pagination } from "../../interfaces/dto.interface";
 import { AuditBaseEntity } from "../../database/entities/base.entity";
 import { SUCCESS_VERB } from "../constants";
 
+import { randomBytes } from "crypto";
+
+export const generateKeyCode = (length = 16, groupSize = 4): string => {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Excludes 0, O, 1, I to avoid confusion
+  const bytes = randomBytes(length);
+
+  let code = "";
+  for (let i = 0; i < length; i++) {
+    if (groupSize > 0 && i > 0 && i % groupSize === 0) {
+      code += "-";
+    }
+    code += chars[bytes[i] % chars.length];
+  }
+
+  return code;
+};
+
 export const makeBaseAudit = (
   req: Request,
   type: string,

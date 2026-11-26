@@ -3,11 +3,7 @@ import { mkdir, rm, writeFile } from "fs/promises";
 import path from "path";
 import { config } from "../config";
 
-const storageRoot = path.resolve(
-  process.cwd(),
-  "src",
-  config.pkg.storage.root_path,
-);
+const storageRoot = path.resolve(process.cwd(), config.pkg.storage.root_path);
 const defaultBucket = config.pkg.storage.bucket_name;
 
 export function getStorageRootPath(): string {

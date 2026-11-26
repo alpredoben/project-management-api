@@ -12,12 +12,15 @@ import {
 const router = Router();
 const controller = new TaskStatusController();
 
+router.get("/all", authMiddleware, controller.fethAll);
+
 router.get(
   "/list",
   authMiddleware,
   validate(taskStatusListValidation),
   controller.fetchPagination,
 );
+
 router.get(
   "/find/:id",
   authMiddleware,

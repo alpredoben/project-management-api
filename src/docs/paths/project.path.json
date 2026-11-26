@@ -5,11 +5,57 @@
       "summary": "List projects",
       "security": [{ "bearerAuth": [] }],
       "parameters": [
-        { "name": "page", "in": "query", "default": 1, "schema": { "type": "integer", "minimum": 1 } },
-        { "name": "limit", "in": "query", "default": 10, "schema": { "type": "integer", "minimum": 1, "maximum": 100 } },
+        {
+          "name": "page",
+          "in": "query",
+          "default": 1,
+          "schema": { "type": "integer", "minimum": 1 }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "default": 10,
+          "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+        },
         { "name": "search", "in": "query", "schema": { "type": "string" } },
-        { "name": "sort_by", "in": "query", "schema": { "type": "string", "enum": ["name", "key", "workspace_id", "project_type_id", "project_status_id", "start_date", "end_date", "created_at", "updated_at"] } },
-        { "name": "order_by", "in": "query", "schema": { "type": "string", "enum": ["ASC", "DESC"] } }
+        {
+          "name": "sort_by",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "name",
+              "key",
+              "workspace_id",
+              "project_type_id",
+              "project_status_id",
+              "start_date",
+              "end_date",
+              "created_at",
+              "updated_at"
+            ]
+          }
+        },
+        {
+          "name": "order_by",
+          "in": "query",
+          "schema": { "type": "string", "enum": ["ASC", "DESC"] }
+        },
+        {
+          "name": "project_type_id",
+          "in": "query",
+          "schema": { "type": "string", "format": "uuid" }
+        },
+        {
+          "name": "project_status_id",
+          "in": "query",
+          "schema": { "type": "string", "format": "uuid" }
+        },
+        {
+          "name": "workspace_id",
+          "in": "query",
+          "schema": { "type": "string", "format": "uuid" }
+        }
       ],
       "responses": {
         "200": {
@@ -29,7 +75,12 @@
       "summary": "Find project by ID",
       "security": [{ "bearerAuth": [] }],
       "parameters": [
-        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string", "format": "uuid" }
+        }
       ],
       "responses": {
         "200": {
@@ -66,7 +117,9 @@
             }
           }
         },
-        "404": { "description": "Workspace, project type, or project status not found." }
+        "404": {
+          "description": "Workspace, project type, or project status not found."
+        }
       }
     }
   },
@@ -76,7 +129,12 @@
       "summary": "Update project",
       "security": [{ "bearerAuth": [] }],
       "parameters": [
-        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string", "format": "uuid" }
+        }
       ],
       "requestBody": {
         "required": true,
@@ -95,7 +153,9 @@
             }
           }
         },
-        "404": { "description": "Project or referenced workspace, type, or status not found." }
+        "404": {
+          "description": "Project or referenced workspace, type, or status not found."
+        }
       }
     }
   },
@@ -105,7 +165,12 @@
       "summary": "Delete project",
       "security": [{ "bearerAuth": [] }],
       "parameters": [
-        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string", "format": "uuid" }
+        }
       ],
       "responses": {
         "200": {
@@ -126,7 +191,12 @@
       "summary": "Change project status",
       "security": [{ "bearerAuth": [] }],
       "parameters": [
-        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string", "format": "uuid" }
+        }
       ],
       "requestBody": {
         "required": true,
@@ -155,7 +225,12 @@
       "summary": "Change project type",
       "security": [{ "bearerAuth": [] }],
       "parameters": [
-        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string", "format": "uuid" }
+        }
       ],
       "requestBody": {
         "required": true,
@@ -184,12 +259,38 @@
       "summary": "List milestones by project ID",
       "security": [{ "bearerAuth": [] }],
       "parameters": [
-        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
-        { "name": "page", "in": "query", "default": 1, "schema": { "type": "integer", "minimum": 1 } },
-        { "name": "limit", "in": "query", "default": 10, "schema": { "type": "integer", "minimum": 1, "maximum": 100 } },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string", "format": "uuid" }
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "default": 1,
+          "schema": { "type": "integer", "minimum": 1 }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "default": 10,
+          "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+        },
         { "name": "search", "in": "query", "schema": { "type": "string" } },
-        { "name": "sort_by", "in": "query", "schema": { "type": "string", "enum": ["title", "due_date", "status", "created_at", "updated_at"] } },
-        { "name": "order_by", "in": "query", "schema": { "type": "string", "enum": ["ASC", "DESC"] } }
+        {
+          "name": "sort_by",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": ["title", "status", "created_at", "updated_at"]
+          }
+        },
+        {
+          "name": "order_by",
+          "in": "query",
+          "schema": { "type": "string", "enum": ["ASC", "DESC"] }
+        }
       ],
       "responses": {
         "200": {

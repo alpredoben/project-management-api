@@ -10,11 +10,11 @@ import taskTypeRoute from "../modules/task-types/route";
 import workspaceRoute from "../modules/workspaces/route";
 import workspaceMemberRoute from "../modules/workspace-members/route";
 import projectRoute, { projectActionRoute } from "../modules/projects/route";
-import projectMemberRoute from "../modules/project-members/route";
 import milestoneRoute from "../modules/milestones/route";
 import userRoute from "../modules/user/route";
 import positionRoute from "../modules/positions/route";
 import documentPreviewRoute from "../modules/document-preview/route";
+import taskRouter from "../modules/tasks/route"
 
 const router = Router();
 
@@ -31,10 +31,10 @@ router.use("/workspace", workspaceRoute);
 router.use("/workspace-members", workspaceMemberRoute);
 router.use("/projects", projectRoute);
 router.use("/project", projectActionRoute);
-router.use("/project-member", projectMemberRoute);
 router.use("/milestone", milestoneRoute);
 router.use("/user", userRoute);
 router.use("/position", positionRoute);
 router.use("/document-preview", documentPreviewRoute);
+router.use("/tasks", taskRouter)
 
 export default router;

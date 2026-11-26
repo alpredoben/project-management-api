@@ -33,20 +33,12 @@ const titleValidation = (optional = false) => {
     .withMessage(maxLength("title", 150));
 };
 
+// description boleh berisi teks panjang / HTML (multi-baris), jadi hanya dicek tipenya.
 const descriptionValidation = () =>
   body("description")
     .optional({ nullable: true })
     .isString()
     .withMessage(mustText("description"));
-
-const dueDateValidation = () =>
-  body("dueDate")
-    .optional({ nullable: true })
-    .matches(/^\d{4}-\d{2}-\d{2}$/)
-    .withMessage(t("error.default.invalidFormat", { m: "dueDate" }))
-    .bail()
-    .isISO8601({ strict: true })
-    .withMessage(t("error.default.invalidFormat", { m: "dueDate" }));
 
 const statusValidation = () =>
   body("status")
@@ -73,7 +65,6 @@ export const milestoneCreateValidation = [
   projectIdValidation(),
   titleValidation(),
   descriptionValidation(),
-  dueDateValidation(),
   statusValidation(),
 ];
 
@@ -81,12 +72,11 @@ export const milestoneUpdateValidation = [
   projectIdValidation(true),
   titleValidation(true),
   descriptionValidation(),
-  dueDateValidation(),
   statusValidation(),
   atLeastOneOf(
-    ["project_id", "title", "description", "dueDate", "status"],
+    ["project_id", "title", "description", "status"],
     t("error.default.required", {
-      m: "project_id, title, description, dueDate, atau status",
+      m: "project_id, title, description, atau status",
     }),
   ),
 ];

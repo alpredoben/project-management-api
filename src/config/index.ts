@@ -44,8 +44,8 @@ export const config = {
       ),
     },
     storage: {
-      root_path: getEnv('STORAGE_FILE_ROOT', 'public/storage'),
-      bucket_name: 'pm-api-storage'
+      root_path: getEnv("STORAGE_FILE_ROOT", "public/storage"),
+      bucket_name: "pm-api-storage",
     },
     db: {
       driver: getEnv("DATABASE_DRIVER", "postgres"),
@@ -54,9 +54,9 @@ export const config = {
       ssl: getEnvBool("DATABASE_SSL", "false"),
       connectTimeout: Number(getEnv("DATABASE_CONNECT_TIMEOUT", "10000")),
       host: getEnv("DATABASE_HOST"),
-      port: Number(getEnv("DB_PORT", "5432")),
+      port: Number(getEnv("DATABASE_PORT", "5432")),
       user: getEnv("DATABASE_USER"),
-      pass: getEnv("DATABASE_PASS"),
+      pass: getEnv("DATABASE_PASSWORD"),
       name: getEnv("DATABASE_NAME"),
     },
     jwt: {

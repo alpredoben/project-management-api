@@ -21,8 +21,8 @@ export class ProjectService {
     return this.repository.fetchPagination(query);
   }
 
-  async findById(id: string): Promise<Project> {
-    const project = await this.repository.findById(id);
+  async findById(id: string, complex: boolean = true): Promise<Project> {
+    const project = await this.repository.findById(id, complex);
     if (!project) throw notFoundError("proyek");
     return project;
   }
@@ -44,31 +44,42 @@ export class ProjectService {
   }
 
   async update(id: string, input: Partial<Project>): Promise<Project> {
-    const project = await this.findById(id);
+    // 1. Muat entity penuh (tanpa relasi) agar kolom FK tidak tertimpa objek relasi
+    const project = await this.repository.findEntityById(id);
+    if (!project) throw notFoundError("proyek");
+
+    // 2. Validasi referensi (workspace, status, type)
     await this.validateReferences(input);
 
-    if (input.workspace_id !== undefined) {
+    // 3. Validasi nama unik terhadap proyek lain (ID berbeda)
+    if (input.name !== undefined) {
+      await this.validateUniqueName(input.name, id);
+    }
+
+    // 4. Terapkan perubahan hanya untuk field yang dikirim
+    if (input.workspace_id !== undefined)
       project.workspace_id = input.workspace_id;
-    }
-    if (input.project_type_id !== undefined) {
+    if (input.project_type_id !== undefined)
       project.project_type_id = input.project_type_id;
-    }
-    if (input.project_status_id !== undefined) {
+    if (input.project_status_id !== undefined)
       project.project_status_id = input.project_status_id;
-    }
-    if (input.name !== undefined) project.name = input.name;
+    if (input.name !== undefined) project.name = input.name.trim();
     if (input.key !== undefined) project.key = input.key;
-    if (input.description !== undefined) project.description = input.description;
+    if (input.description !== undefined)
+      project.description = input.description;
     if (input.start_date !== undefined) project.start_date = input.start_date;
     if (input.end_date !== undefined) project.end_date = input.end_date;
+    if (input.updated_by !== undefined) project.updated_by = input.updated_by;
+    if (input.updated_at !== undefined) project.updated_at = input.updated_at;
 
+    // 5. Validasi rentang tanggal memakai nilai akhir
     this.validateDateRange(project.start_date, project.end_date);
 
-    return this.repository.save({
-      ...project,
-      updated_at: input.updated_at ?? project.updated_at,
-      updated_by: input.updated_by ?? project.updated_by,
-    });
+    // 6. Simpan entity utuh
+    await this.repository.save(project);
+
+    // 7. Ambil ulang dari database agar response berisi data terbaru
+    return this.findById(id, false);
   }
 
   async changeStatus(
@@ -76,11 +87,14 @@ export class ProjectService {
     statusId: string | null,
     audit: Partial<Project>,
   ): Promise<Project> {
-    const project = await this.findById(id);
+    const project = await this.repository.findEntityById(id);
+    if (!project) throw notFoundError("proyek");
+
     if (statusId !== null) await projectStatusService.findById(statusId);
     project.project_status_id = statusId;
 
-    return this.repository.save({ ...project, ...audit });
+    await this.repository.save({ ...project, ...audit });
+    return this.findById(id, false);
   }
 
   async changeType(
@@ -88,16 +102,23 @@ export class ProjectService {
     typeId: string | null,
     audit: Partial<Project>,
   ): Promise<Project> {
-    const project = await this.findById(id);
+    const project = await this.repository.findEntityById(id);
+    if (!project) throw notFoundError("proyek");
+
     if (typeId !== null) await projectTypeService.findById(typeId);
     project.project_type_id = typeId;
 
-    return this.repository.save({ ...project, ...audit });
+    await this.repository.save({ ...project, ...audit });
+    return this.findById(id, false);
   }
 
-  async delete(id: string, audit: Partial<Project>): Promise<void> {
-    const project = await this.findById(id);
-    await this.repository.softDelete({ ...project, ...audit });
+  async delete(
+    id: string,
+    audit: Partial<Project>,
+  ): Promise<{ id: string; name: string }> {
+    const result = await this.findById(id);
+    await this.repository.softDelete({ ...result, ...audit });
+    return { id: result.id, name: result.name };
   }
 
   private async validateReferences(input: Partial<Project>): Promise<void> {
@@ -109,6 +130,25 @@ export class ProjectService {
     }
     if (input.project_type_id) {
       await projectTypeService.findById(input.project_type_id);
+    }
+  }
+
+  private async validateUniqueName(
+    name: string,
+    excludeId: string,
+  ): Promise<void> {
+    const duplicate = await this.repository.findByNameExcludingId(
+      name,
+      excludeId,
+    );
+    if (duplicate) {
+      throw new AppError(
+        i18next.t("error.default.alreadyExists", {
+          m: "name",
+          defaultValue: "Nama proyek sudah digunakan oleh proyek lain",
+        }),
+        HTTP_STATUS.BAD_REQUEST,
+      );
     }
   }
 

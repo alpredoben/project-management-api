@@ -1,0 +1,153 @@
+{
+  "Task": {
+    "type": "object",
+    "required": [
+      "id",
+      "project_id",
+      "task_key",
+      "title",
+      "priority",
+      "estimated_hours",
+      "created_at",
+      "updated_at"
+    ],
+    "properties": {
+      "id": { "type": "string", "format": "uuid" },
+      "project_id": { "type": "string", "format": "uuid" },
+      "milestone_id": { "type": "string", "format": "uuid", "nullable": true },
+      "task_type_id": { "type": "string", "format": "uuid", "nullable": true },
+      "task_status_id": { "type": "string", "format": "uuid", "nullable": true },
+      "user_requested_id": { "type": "string", "format": "uuid", "nullable": true },
+      "task_key": { "type": "string", "maxLength": 50 },
+      "title": { "type": "string", "maxLength": 255 },
+      "description": { "type": "string", "nullable": true },
+      "priority": {
+        "type": "string",
+        "enum": ["low", "medium", "high", "critical"],
+        "default": "medium"
+      },
+      "estimated_hours": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 999.99,
+        "default": 0
+      },
+      "start_date": { "type": "string", "format": "date-time", "nullable": true },
+      "end_date": { "type": "string", "format": "date-time", "nullable": true },
+      "mom_number": { "type": "string", "maxLength": 100, "nullable": true },
+      "mom_date": { "type": "string", "format": "date", "nullable": true },
+      "created_at": { "type": "string", "format": "date-time" },
+      "updated_at": { "type": "string", "format": "date-time" },
+      "project": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "key": { "type": "string" }
+        }
+      },
+      "milestone": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" }
+        }
+      },
+      "task_type": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "description": { "type": "string", "nullable": true }
+        }
+      },
+      "task_status": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "color_code": { "type": "string" },
+          "sequence_order": { "type": "integer" }
+        }
+      }
+    }
+  },
+  "CreateTaskDto": {
+    "type": "object",
+    "required": ["project_id", "title"],
+    "properties": {
+      "project_id": { "type": "string", "format": "uuid" },
+      "milestone_id": { "type": "string", "format": "uuid", "nullable": true },
+      "task_type_id": { "type": "string", "format": "uuid", "nullable": true },
+      "task_status_id": { "type": "string", "format": "uuid", "nullable": true },
+      "user_requested_id": { "type": "string", "format": "uuid", "nullable": true },
+      "title": { "type": "string", "maxLength": 255 },
+      "description": { "type": "string", "nullable": true },
+      "priority": {
+        "type": "string",
+        "enum": ["low", "medium", "high", "critical"],
+        "default": "medium"
+      },
+      "estimated_hours": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 999.99,
+        "default": 0
+      },
+      "start_date": { "type": "string", "format": "date-time", "nullable": true },
+      "end_date": { "type": "string", "format": "date-time", "nullable": true },
+      "mom_number": { "type": "string", "maxLength": 100, "nullable": true },
+      "mom_date": { "type": "string", "format": "date", "nullable": true }
+    }
+  },
+  "UpdateTaskDto": {
+    "type": "object",
+    "minProperties": 1,
+    "properties": {
+      "project_id": { "type": "string", "format": "uuid" },
+      "milestone_id": { "type": "string", "format": "uuid", "nullable": true },
+      "task_type_id": { "type": "string", "format": "uuid", "nullable": true },
+      "task_status_id": { "type": "string", "format": "uuid", "nullable": true },
+      "user_requested_id": { "type": "string", "format": "uuid", "nullable": true },
+      "title": { "type": "string", "maxLength": 255 },
+      "description": { "type": "string", "nullable": true },
+      "priority": {
+        "type": "string",
+        "enum": ["low", "medium", "high", "critical"]
+      },
+      "estimated_hours": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 999.99
+      },
+      "start_date": { "type": "string", "format": "date-time", "nullable": true },
+      "end_date": { "type": "string", "format": "date-time", "nullable": true },
+      "mom_number": { "type": "string", "maxLength": 100, "nullable": true },
+      "mom_date": { "type": "string", "format": "date", "nullable": true }
+    }
+  },
+  "TaskTrackingResult": {
+    "type": "object",
+    "required": ["total_tasks", "tasks"],
+    "properties": {
+      "total_tasks": { "type": "integer", "minimum": 0 },
+      "tasks": {
+        "type": "array",
+        "items": { "$ref": "#/components/schemas/Task" }
+      }
+    }
+  },
+  "TaskTrackingResponse": {
+    "type": "object",
+    "properties": {
+      "success": { "type": "boolean", "example": true },
+      "message": { "type": "string" },
+      "data": { "$ref": "#/components/schemas/TaskTrackingResult" },
+      "timestamp": { "type": "string", "format": "date-time" }
+    }
+  }
+}

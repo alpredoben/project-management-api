@@ -12,6 +12,16 @@ export class TaskStatusRepository {
     this.taskStatuses = OpenDataSource.getRepository(TaskStatus);
   }
 
+  async fetchAll(): Promise<Partial<TaskStatus>[]> {
+    const results = this.taskStatuses
+      .createQueryBuilder("ts")
+      .select(["ts.id", "ts.name", "ts.color_code"])
+      .where("ts.deleted_at IS NULL")
+      .orderBy("ts.sequence_order", "ASC")
+      .getRawMany();
+    return results;
+  }
+
   async fetchPagination(
     query: TaskStatusListQuery,
   ): Promise<{ data: TaskStatus[]; meta: In_API_AttributMeta }> {
@@ -25,7 +35,8 @@ export class TaskStatusRepository {
         "taskStatus.description",
         "taskStatus.created_at",
         "taskStatus.updated_at",
-      ]).where(`taskStatus.deleted_at IS NULL`);
+      ])
+      .where(`taskStatus.deleted_at IS NULL`);
 
     if (query.search) {
       queryBuilder.andWhere("LOWER(taskStatus.name) LIKE LOWER(:search)", {
@@ -51,8 +62,8 @@ export class TaskStatusRepository {
         color_code: true,
         description: true,
         created_at: true,
-        updated_at: true
-      }
+        updated_at: true,
+      },
     });
   }
 

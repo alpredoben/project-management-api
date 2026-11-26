@@ -1,0 +1,75 @@
+{
+  "version": 2,
+  "skills": {
+    "backend-architect": {
+      "source": "rmyndharis/antigravity-skills",
+      "commit": "2ee2cf79b99035fbdabdfe0b1057034195e7571e",
+      "sourceType": "github",
+      "skillPath": "skills/backend-architect/SKILL.md",
+      "computedHash": "8e19429dd80f13687434a985c1b5bccbebed3a361f48107942d55c8238f32f10"
+    },
+    "code-refactoring-context-restore": {
+      "source": "rmyndharis/antigravity-skills",
+      "commit": "2ee2cf79b99035fbdabdfe0b1057034195e7571e",
+      "sourceType": "github",
+      "skillPath": "skills/code-refactoring-context-restore/SKILL.md",
+      "computedHash": "1fd8011aeda89f5e4080486214aea17c7314a3f268da375956460938553c2fe9"
+    },
+    "code-refactoring-refactor-clean": {
+      "source": "rmyndharis/antigravity-skills",
+      "commit": "2ee2cf79b99035fbdabdfe0b1057034195e7571e",
+      "sourceType": "github",
+      "skillPath": "skills/code-refactoring-refactor-clean/SKILL.md",
+      "computedHash": "2dc6d05d3f24c6718e63c446d6bb1a28e5470483502a5b29931d881b9ada744b"
+    },
+    "code-refactoring-tech-debt": {
+      "source": "rmyndharis/antigravity-skills",
+      "commit": "2ee2cf79b99035fbdabdfe0b1057034195e7571e",
+      "sourceType": "github",
+      "skillPath": "skills/code-refactoring-tech-debt/SKILL.md",
+      "computedHash": "05eed9c4ed7ab2da7fd50643ad32539ad22025d1e138f582569c12956703a338"
+    },
+    "code-reviewer": {
+      "source": "rmyndharis/antigravity-skills",
+      "commit": "2ee2cf79b99035fbdabdfe0b1057034195e7571e",
+      "sourceType": "github",
+      "skillPath": "skills/code-reviewer/SKILL.md",
+      "computedHash": "e902ff73d4c1b6184a5be870ce5fc50e29ca876eba6211ed49af107f13accde3"
+    },
+    "react-modernization": {
+      "source": "rmyndharis/antigravity-skills",
+      "commit": "2ee2cf79b99035fbdabdfe0b1057034195e7571e",
+      "sourceType": "github",
+      "skillPath": "skills/react-modernization/SKILL.md",
+      "computedHash": "1cec3af8bbc2a4c14b82cbf1b2f33460eb678ce5d55c347ad66a6147ecb99f87"
+    },
+    "react-state-management": {
+      "source": "rmyndharis/antigravity-skills",
+      "commit": "2ee2cf79b99035fbdabdfe0b1057034195e7571e",
+      "sourceType": "github",
+      "skillPath": "skills/react-state-management/SKILL.md",
+      "computedHash": "6a3548f3c6442ae49f195fa27b15c2c0b478c71b4110c2c7bde840e97adb3ebe"
+    },
+    "tailwind-design-system": {
+      "source": "rmyndharis/antigravity-skills",
+      "commit": "2ee2cf79b99035fbdabdfe0b1057034195e7571e",
+      "sourceType": "github",
+      "skillPath": "skills/tailwind-design-system/SKILL.md",
+      "computedHash": "bf20c89d5337ee66d9444a1357dd7e65fe0fd8d4e11466831cd28cb1d12fc3d8"
+    },
+    "ui-ux-designer": {
+      "source": "rmyndharis/antigravity-skills",
+      "commit": "2ee2cf79b99035fbdabdfe0b1057034195e7571e",
+      "sourceType": "github",
+      "skillPath": "skills/ui-ux-designer/SKILL.md",
+      "computedHash": "91e9a9bdd95f957fbeab60ada5f808c9a2e3986e2a988d1152d8fec7e1ad3822"
+    },
+    "ui-visual-validator": {
+      "source": "rmyndharis/antigravity-skills",
+      "commit": "2ee2cf79b99035fbdabdfe0b1057034195e7571e",
+      "sourceType": "github",
+      "skillPath": "skills/ui-visual-validator/SKILL.md",
+      "computedHash": "df080d4fc9f3cb386fb12c51938ec87d65bc6fb69ecc9810b47d836cce80afae"
+    }
+  }
+}

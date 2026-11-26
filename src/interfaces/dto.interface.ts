@@ -1,12 +1,8 @@
-import {
-  In_API_AttributMeta,
-} from "./responseApi.interface";
+import { In_API_AttributMeta } from "./responseApi.interface";
 
-
-
-export interface  In_DTO_SmtpMailProperties {
-  type: 'verify-email'|'reset-password'| 'invite-workspace';
-  data: Record<string, any> | any
+export interface In_DTO_SmtpMailProperties {
+  type: "verify-email" | "reset-password" | "invite-workspace";
+  data: Record<string, any> | any;
 }
 
 export interface In_DTO_UploadFileProperties {
@@ -22,7 +18,6 @@ export interface In_DTO_UploadFileProperties {
     uploaded_by_id?: string;
   };
 }
-
 
 export interface In_DTO_Pagination {
   page?: number | 1;
@@ -45,4 +40,5 @@ export interface In_DTO_ListQuery<S extends string = string> {
   sortBy: S;
   orderBy: T_OrderDirection;
   search: string;
+  [key: string]: any;
 }

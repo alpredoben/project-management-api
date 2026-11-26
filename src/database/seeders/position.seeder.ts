@@ -4,12 +4,13 @@ import { createSlug } from "../../shared/utils/helper";
 import { Position } from "../entities/position.entity";
 
 const DATA = [
-  { name: "Owner" },
-  { name: "Leader" },
+  { name: "Project Owner" },
+  { name: "Project Manager" },
+  { name: "Team Leader" },
   { name: "Contributor" },
-  { name: "Personal Priority" },
+  { name: "End of User" },
+  { name: "Person In Control (PIC)" },
 ] as const;
-
 
 export class PositionSeeder {
   public async seed(manager: EntityManager): Promise<void> {
@@ -21,24 +22,25 @@ export class PositionSeeder {
         withDeleted: true,
       });
 
-      if(!existing) {
+      if (!existing) {
         const result = repository.create({
           id: randomUUID(),
           name: r.name,
-          slug: createSlug(r.name)
-        })
+          slug: createSlug(r.name),
+        });
 
         await repository.save(result);
-      }
-      else {
-        await repository.update({id: existing.id}, {
-          ...existing,
-          name: r.name,
-          slug: createSlug(r.name)
-        });
+      } else {
+        await repository.update(
+          { id: existing.id },
+          {
+            ...existing,
+            name: r.name,
+            slug: createSlug(r.name),
+          },
+        );
       }
     }
-
   }
 }
 

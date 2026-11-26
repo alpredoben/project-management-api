@@ -1,0 +1,243 @@
+{
+  "/tasks/list": {
+    "get": {
+      "tags": ["Task"],
+      "summary": "List tasks",
+      "security": [{ "bearerAuth": [] }],
+      "parameters": [
+        {
+          "name": "page",
+          "in": "query",
+          "default": 1,
+          "schema": { "type": "integer", "minimum": 1 }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "default": 10,
+          "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+        },
+        { "name": "search", "in": "query", "schema": { "type": "string" } },
+        {
+          "name": "sort_by",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "title",
+              "task_key",
+              "priority",
+              "estimated_hours",
+              "project_id",
+              "milestone_id",
+              "task_type_id",
+              "task_status_id",
+              "user_requested_id",
+              "start_date",
+              "end_date",
+              "created_at",
+              "updated_at"
+            ]
+          }
+        },
+        {
+          "name": "order_by",
+          "in": "query",
+          "schema": { "type": "string", "enum": ["ASC", "DESC"] }
+        },
+        {
+          "name": "project_id",
+          "in": "query",
+          "schema": { "type": "string", "format": "uuid" }
+        },
+        {
+          "name": "milestone_id",
+          "in": "query",
+          "schema": { "type": "string", "format": "uuid" }
+        },
+        {
+          "name": "task_type_id",
+          "in": "query",
+          "schema": { "type": "string", "format": "uuid" }
+        },
+        {
+          "name": "task_status_id",
+          "in": "query",
+          "schema": { "type": "string", "format": "uuid" }
+        },
+        {
+          "name": "user_requested_id",
+          "in": "query",
+          "schema": { "type": "string", "format": "uuid" }
+        },
+        {
+          "name": "priority",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": ["low", "medium", "high", "critical"]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Paginated tasks with project, milestone, type, and status details.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/In_PaginationResponse" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/tasks/tracking": {
+    "get": {
+      "tags": ["Task"],
+      "summary": "Track tasks in a project",
+      "security": [{ "bearerAuth": [] }],
+      "parameters": [
+        {
+          "name": "project_id",
+          "in": "query",
+          "required": true,
+          "schema": { "type": "string", "format": "uuid" }
+        },
+        {
+          "name": "task_status_id",
+          "in": "query",
+          "schema": { "type": "string", "format": "uuid" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Tasks in the project, optionally filtered by task status.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/TaskTrackingResponse" }
+            }
+          }
+        },
+        "404": { "description": "Project or task status not found." }
+      }
+    }
+  },
+  "/tasks/find/{id}": {
+    "get": {
+      "tags": ["Task"],
+      "summary": "Find task by ID",
+      "security": [{ "bearerAuth": [] }],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string", "format": "uuid" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Task found.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
+            }
+          }
+        },
+        "404": { "description": "Task not found." }
+      }
+    }
+  },
+  "/tasks/create": {
+    "post": {
+      "tags": ["Task"],
+      "summary": "Create task",
+      "security": [{ "bearerAuth": [] }],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/CreateTaskDto" }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Task created.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
+            }
+          }
+        },
+        "400": { "description": "Invalid task data or title already exists in the project." },
+        "404": {
+          "description": "Project, milestone, task type, task status, or requester not found."
+        }
+      }
+    }
+  },
+  "/tasks/update/{id}": {
+    "put": {
+      "tags": ["Task"],
+      "summary": "Update task",
+      "security": [{ "bearerAuth": [] }],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string", "format": "uuid" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/UpdateTaskDto" }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Task updated.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
+            }
+          }
+        },
+        "400": { "description": "Invalid task data or title already exists in the project." },
+        "404": {
+          "description": "Task or referenced project, milestone, type, status, or requester not found."
+        }
+      }
+    }
+  },
+  "/tasks/delete/{id}": {
+    "delete": {
+      "tags": ["Task"],
+      "summary": "Delete task",
+      "security": [{ "bearerAuth": [] }],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string", "format": "uuid" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Task soft-deleted.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
+            }
+          }
+        },
+        "404": { "description": "Task not found." }
+      }
+    }
+  }
+}

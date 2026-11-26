@@ -7,24 +7,29 @@ import {
   pick,
 } from "../../shared/utils/controller.util";
 import {
+  generateKeyCode,
   makeBaseAudit,
   makeSuccessMessage,
   reqIdParam,
 } from "../../shared/utils/helper";
 import { ResponseAPI } from "../../shared/utils/response-api.util";
 import {
+  PROJECT_FILTER_FIELDS,
   PROJECT_MILESTONE_SORT_FIELDS,
   PROJECT_SORT_FIELDS,
+  ProjectFilterField,
   ProjectSortField,
 } from "./dto";
 import { projectService as service } from "./service";
 
 export class ProjectController {
-  fetchPagination = handleList<ProjectSortField>(
+  fetchPagination = handleList<ProjectSortField, ProjectFilterField>(
     "proyek",
     PROJECT_SORT_FIELDS,
     "created_at",
     (query) => service.fetchPagination(query),
+    "DESC",
+    PROJECT_FILTER_FIELDS,
   );
 
   findById = handle(HTTP_STATUS.OK, "retrieved", "proyek", (req) =>
@@ -37,7 +42,7 @@ export class ProjectController {
       project_type_id: req.body.project_type_id ?? null,
       project_status_id: req.body.project_status_id ?? null,
       name: req.body.name,
-      key: req.body.key,
+      key: generateKeyCode(),
       description: req.body.description ?? null,
       start_date: req.body.start_date ?? null,
       end_date: req.body.end_date ?? null,
@@ -52,7 +57,6 @@ export class ProjectController {
         "project_type_id",
         "project_status_id",
         "name",
-        "key",
         "description",
         "start_date",
         "end_date",
@@ -89,11 +93,7 @@ export class ProjectController {
     try {
       const { data, meta } = await service.fetchMilestones(
         reqIdParam(req),
-        parseListQuery(
-          req,
-          PROJECT_MILESTONE_SORT_FIELDS,
-          "due_date",
-        ),
+        parseListQuery(req, PROJECT_MILESTONE_SORT_FIELDS, "title"),
       );
       ResponseAPI.successPagination(
         res,

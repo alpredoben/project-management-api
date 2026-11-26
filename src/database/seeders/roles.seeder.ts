@@ -5,10 +5,9 @@ import { createSlug } from "../../shared/utils/helper";
 
 const ROLES = [
   { name: "Super Admin" },
-  { name: "Project Manager" },
-  { name: "Contributor" },
+  { name: "Owner" },
+  { name: "Member" },
 ] as const;
-
 
 export class RolesSeeder {
   public async seed(manager: EntityManager): Promise<void> {
@@ -20,24 +19,25 @@ export class RolesSeeder {
         withDeleted: true,
       });
 
-      if(!existing) {
+      if (!existing) {
         const role = repository.create({
           id: randomUUID(),
           name: r.name,
-          slug: createSlug(r.name)
-        })
+          slug: createSlug(r.name),
+        });
 
         await repository.save(role);
-      }
-      else {
-        await repository.update({id: existing.id}, {
-          ...existing,
-          name: r.name,
-          slug: createSlug(r.name)
-        });
+      } else {
+        await repository.update(
+          { id: existing.id },
+          {
+            ...existing,
+            name: r.name,
+            slug: createSlug(r.name),
+          },
+        );
       }
     }
-
   }
 }
 

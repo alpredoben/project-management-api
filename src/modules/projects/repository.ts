@@ -8,7 +8,6 @@ import { ProjectListQuery, ProjectMilestoneListQuery } from "./dto";
 
 const MILESTONE_SORT_COLUMNS = {
   title: "milestone.title",
-  due_date: "milestone.dueDate",
   status: "milestone.status",
   created_at: "milestone.created_at",
   updated_at: "milestone.updated_at",
@@ -47,20 +46,37 @@ export class ProjectRepository {
       .addSelect([
         "workspace.id",
         "workspace.name",
-        "workspace.slug",
         "projectType.id",
         "projectType.name",
         "projectStatus.id",
         "projectStatus.name",
         "projectStatus.color_code",
-        "projectStatus.sequence_order",
-      ]).where("project.deleted_at IS NULL");
+      ])
+      .where("project.deleted_at IS NULL");
 
-    if (query.search) {
+    if (query.search && query.search != "") {
       queryBuilder.andWhere(
         "(LOWER(project.name) LIKE LOWER(:search) OR LOWER(project.key) LIKE LOWER(:search))",
         { search: `%${query.search}%` },
       );
+    }
+
+    if (query.project_type_id && query.project_type_id != "") {
+      queryBuilder.andWhere("project.project_type_id = :projectTypeId", {
+        projectTypeId: query.project_type_id,
+      });
+    }
+
+    if (query.project_status_id && query.project_status_id != "") {
+      queryBuilder.andWhere("project.project_status_id = :projectStatusId", {
+        projectStatusId: query.project_status_id,
+      });
+    }
+
+    if (query.workspace_id && query.workspace_id != "") {
+      queryBuilder.andWhere("project.workspace_id = :workspaceId", {
+        workspaceId: query.workspace_id,
+      });
     }
 
     const [data, totalItems] = await queryBuilder
@@ -83,13 +99,14 @@ export class ProjectRepository {
         "milestone.project_id",
         "milestone.title",
         "milestone.description",
-        "milestone.dueDate",
         "milestone.status",
         "milestone.created_at",
         "milestone.updated_at",
       ])
       .leftJoin("milestone.project", "project")
-      .where("project.id = :projectId AND project.deleted_at IS NULL", { projectId });
+      .where("project.id = :projectId AND project.deleted_at IS NULL", {
+        projectId,
+      });
 
     if (query.search) {
       queryBuilder.andWhere(
@@ -107,8 +124,79 @@ export class ProjectRepository {
     return toPaginationResult(data, query.page, query.limit, totalItems);
   }
 
-  findById(id: string): Promise<Project | null> {
+  findById(id: string, complex: boolean = true): Promise<Project | null> {
+    if (!complex) {
+      return this.projects.findOne({
+        where: { id, deleted_at: IsNull() },
+        select: {
+          id: true,
+          name: true,
+          description: true,
+          project_status_id: true,
+          project_type_id: true,
+          start_date: true,
+          end_date: true,
+          created_at: true,
+          updated_at: true,
+        },
+      });
+    }
+
+    return this.projects.findOne({
+      where: { id, deleted_at: IsNull() },
+      relations: ["workspace", "project_status"],
+      select: {
+        id: true,
+        name: true,
+        key: true,
+        description: true,
+        created_at: true,
+        updated_at: true,
+        start_date: true,
+        end_date: true,
+        workspace: {
+          id: true,
+          name: true,
+        },
+        project_status: {
+          id: true,
+          name: true,
+          color_code: true,
+          description: true,
+        },
+        project_type: {
+          id: true,
+          name: true,
+          description: true,
+        },
+      },
+    });
+  }
+
+  /**
+   * Entity penuh tanpa relasi, khusus untuk proses update.
+   * Kolom FK (workspace_id, project_type_id, project_status_id) ikut terambil
+   * dan tidak ditimpa oleh objek relasi saat save().
+   */
+  findEntityById(id: string): Promise<Project | null> {
     return this.projects.findOne({ where: { id, deleted_at: IsNull() } });
+  }
+
+  /**
+   * Cari proyek aktif dengan nama sama (case-insensitive)
+   * yang ID-nya berbeda dari excludeId.
+   */
+  findByNameExcludingId(
+    name: string,
+    excludeId: string,
+  ): Promise<Project | null> {
+    return this.projects
+      .createQueryBuilder("project")
+      .select(["project.id"])
+      .where("project.deleted_at IS NULL")
+      .andWhere("LOWER(project.name) = LOWER(:name)", { name: name.trim() })
+      .andWhere("project.id != :excludeId", { excludeId })
+      .getOne();
   }
 
   create(data: Partial<Project>): Project {

@@ -1,7 +1,7 @@
-import { MigrationInterface, QueryRunner } from 'typeorm';
+import { MigrationInterface, QueryRunner } from "typeorm";
 
 export class CreateInitialSchema1700000000000 implements MigrationInterface {
-  name = 'CreateInitialSchema1700000000000';
+  name = "CreateInitialSchema1700000000000";
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     // 1. Aktifkan Ekstensi UUID
@@ -224,7 +224,6 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
         "project_id" UUID REFERENCES "projects"("id") ON DELETE CASCADE,
         "title" VARCHAR(150) NOT NULL,
         "description" TEXT,
-        "due_date" DATE,
         "status" VARCHAR(50) DEFAULT 'open',
         "created_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
         "created_by" UUID,
@@ -244,7 +243,6 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
         "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
         "project_id" UUID REFERENCES "projects"("id") ON DELETE CASCADE,
         "milestone_id" UUID REFERENCES "milestones"("id") ON DELETE SET NULL,
-        "parent_id" UUID REFERENCES "tasks"("id") ON DELETE CASCADE,
         "task_type_id" UUID REFERENCES "task_types"("id") ON DELETE SET NULL,
         "task_status_id" UUID REFERENCES "task_status"("id") ON DELETE SET NULL,
         "user_requested_id" UUID REFERENCES "users"("id") ON DELETE SET NULL,
@@ -253,7 +251,8 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
         "description" TEXT,
         "priority" VARCHAR(50) DEFAULT 'medium',
         "estimated_hours" NUMERIC(5,2) DEFAULT 0.00,
-        "due_date" TIMESTAMP WITH TIME ZONE,
+        "start_date" TIMESTAMP WITH TIME ZONE,
+        "end_date" TIMESTAMP WITH TIME ZONE,
         "mom_number" VARCHAR(100),
         "mom_date" DATE,
         "created_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -411,55 +410,132 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
     // 7. QUERY OPTIMIZATION: INDEXES
     // ==========================================
 
-    await queryRunner.query(`CREATE INDEX "idx_users_is_active" ON "users"("is_active");`);
-    await queryRunner.query(`CREATE INDEX "idx_users_deleted_at" ON "users"("deleted_at") WHERE "deleted_at" IS NULL;`);
-    await queryRunner.query(`CREATE INDEX "idx_permissions_module" ON "permissions"("module");`);
-    await queryRunner.query(`CREATE INDEX "idx_role_permissions_role_id" ON "role_permissions"("role_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_role_permissions_permission_id" ON "role_permissions"("permission_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_user_roles_user_id" ON "user_roles"("user_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_user_roles_role_id" ON "user_roles"("role_id");`);
+    await queryRunner.query(
+      `CREATE INDEX "idx_users_is_active" ON "users"("is_active");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_users_deleted_at" ON "users"("deleted_at") WHERE "deleted_at" IS NULL;`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_permissions_module" ON "permissions"("module");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_role_permissions_role_id" ON "role_permissions"("role_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_role_permissions_permission_id" ON "role_permissions"("permission_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_user_roles_user_id" ON "user_roles"("user_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_user_roles_role_id" ON "user_roles"("role_id");`,
+    );
 
-    await queryRunner.query(`CREATE INDEX "idx_project_status_order" ON "project_status"("sequence_order");`);
-    await queryRunner.query(`CREATE INDEX "idx_task_status_order" ON "task_status"("sequence_order");`);
+    await queryRunner.query(
+      `CREATE INDEX "idx_project_status_order" ON "project_status"("sequence_order");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_task_status_order" ON "task_status"("sequence_order");`,
+    );
 
-    await queryRunner.query(`CREATE INDEX "idx_workspaces_slug" ON "workspaces"("slug");`);
-    await queryRunner.query(`CREATE INDEX "idx_workspace_members_workspace_id" ON "workspace_members"("workspace_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_workspace_members_user_id" ON "workspace_members"("user_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_workspace_members_position_id" ON "workspace_members"("position_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_projects_workspace_id" ON "projects"("workspace_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_projects_status_id" ON "projects"("project_status_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_projects_key" ON "projects"("key");`);
-    await queryRunner.query(`CREATE INDEX "idx_project_members_project_id" ON "project_members"("project_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_project_members_user_id" ON "project_members"("user_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_milestones_project_id" ON "milestones"("project_id");`);
+    await queryRunner.query(
+      `CREATE INDEX "idx_workspaces_slug" ON "workspaces"("slug");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_workspace_members_workspace_id" ON "workspace_members"("workspace_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_workspace_members_user_id" ON "workspace_members"("user_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_workspace_members_position_id" ON "workspace_members"("position_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_projects_workspace_id" ON "projects"("workspace_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_projects_status_id" ON "projects"("project_status_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_projects_key" ON "projects"("key");`,
+    );
 
-    await queryRunner.query(`CREATE INDEX "idx_tasks_project_id" ON "tasks"("project_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_tasks_milestone_id" ON "tasks"("milestone_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_tasks_parent_id" ON "tasks"("parent_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_tasks_status_id" ON "tasks"("task_status_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_tasks_user_requested_id" ON "tasks"("user_requested_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_tasks_task_key" ON "tasks"("task_key");`);
-    await queryRunner.query(`CREATE INDEX "idx_tasks_due_date" ON "tasks"("due_date");`);
-    await queryRunner.query(`CREATE INDEX "idx_task_assignees_task_id" ON "task_assignees"("task_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_task_assignees_user_id" ON "task_assignees"("user_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_task_schedulers_task_id" ON "task_schedulers"("task_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_task_schedulers_user_id" ON "task_schedulers"("user_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_task_schedulers_time_range" ON "task_schedulers"("start_time", "end_time");`);
+    await queryRunner.query(
+      `CREATE INDEX "idx_milestones_project_id" ON "milestones"("project_id");`,
+    );
 
-    await queryRunner.query(`CREATE INDEX "idx_task_attachments_task_id" ON "task_additional_attachments"("task_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_task_comments_task_id" ON "task_comments"("task_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_task_comments_parent_id" ON "task_comments"("parent_comment_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_task_comments_user_id" ON "task_comments"("user_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_task_likes_task_id" ON "task_likes"("task_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_comment_likes_comment_id" ON "comment_likes"("comment_id");`);
+    await queryRunner.query(
+      `CREATE INDEX "idx_tasks_project_id" ON "tasks"("project_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_tasks_milestone_id" ON "tasks"("milestone_id");`,
+    );
 
-    await queryRunner.query(`CREATE INDEX "idx_activity_logs_workspace_id" ON "activity_logs"("workspace_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_activity_logs_user_id" ON "activity_logs"("user_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_activity_logs_entity" ON "activity_logs"("entity_type", "entity_id");`);
-    await queryRunner.query(`CREATE INDEX "idx_activity_logs_created_at" ON "activity_logs"("created_at");`);
+    await queryRunner.query(
+      `CREATE INDEX "idx_tasks_status_id" ON "tasks"("task_status_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_tasks_user_requested_id" ON "tasks"("user_requested_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_tasks_task_key" ON "tasks"("task_key");`,
+    );
 
-    await queryRunner.query(`CREATE INDEX "idx_notifications_user_unread" ON "notifications"("user_id") WHERE "is_read" = FALSE;`);
-    await queryRunner.query(`CREATE INDEX "idx_notifications_created_at" ON "notifications"("created_at");`);
+    await queryRunner.query(
+      `CREATE INDEX "idx_task_assignees_task_id" ON "task_assignees"("task_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_task_assignees_user_id" ON "task_assignees"("user_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_task_schedulers_task_id" ON "task_schedulers"("task_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_task_schedulers_user_id" ON "task_schedulers"("user_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_task_schedulers_time_range" ON "task_schedulers"("start_time", "end_time");`,
+    );
+
+    await queryRunner.query(
+      `CREATE INDEX "idx_task_attachments_task_id" ON "task_additional_attachments"("task_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_task_comments_task_id" ON "task_comments"("task_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_task_comments_parent_id" ON "task_comments"("parent_comment_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_task_comments_user_id" ON "task_comments"("user_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_task_likes_task_id" ON "task_likes"("task_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_comment_likes_comment_id" ON "comment_likes"("comment_id");`,
+    );
+
+    await queryRunner.query(
+      `CREATE INDEX "idx_activity_logs_workspace_id" ON "activity_logs"("workspace_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_activity_logs_user_id" ON "activity_logs"("user_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_activity_logs_entity" ON "activity_logs"("entity_type", "entity_id");`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_activity_logs_created_at" ON "activity_logs"("created_at");`,
+    );
+
+    await queryRunner.query(
+      `CREATE INDEX "idx_notifications_user_unread" ON "notifications"("user_id") WHERE "is_read" = FALSE;`,
+    );
+    await queryRunner.query(
+      `CREATE INDEX "idx_notifications_created_at" ON "notifications"("created_at");`,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
@@ -469,12 +545,13 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
     await queryRunner.query(`DROP TABLE IF EXISTS "comment_likes";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "task_likes";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "task_comments";`);
-    await queryRunner.query(`DROP TABLE IF EXISTS "task_additional_attachments";`);
+    await queryRunner.query(
+      `DROP TABLE IF EXISTS "task_additional_attachments";`,
+    );
     await queryRunner.query(`DROP TABLE IF EXISTS "task_schedulers";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "task_assignees";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "tasks";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "milestones";`);
-    await queryRunner.query(`DROP TABLE IF EXISTS "project_members";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "projects";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "workspace_members";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "positions";`);

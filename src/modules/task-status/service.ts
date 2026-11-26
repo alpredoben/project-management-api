@@ -25,6 +25,10 @@ export class TaskStatusService {
     return this.repository.fetchPagination(query);
   }
 
+  fetchAll() {
+    return this.repository.fetchAll();
+  }
+
   async findById(id: string): Promise<TaskStatus> {
     const status = await this.repository.findById(id);
     if (!status) throw notFoundError("status tugas");
@@ -40,7 +44,7 @@ export class TaskStatusService {
     }
 
     try {
-      const result =  await this.repository.save(this.repository.create(input));
+      const result = await this.repository.save(this.repository.create(input));
       return this.makeObject(result);
     } catch (error) {
       if (this.isUniqueConstraintError(error)) {
@@ -71,7 +75,7 @@ export class TaskStatusService {
     }
 
     try {
-      const result =  await this.repository.save({
+      const result = await this.repository.save({
         ...found,
         updated_at: input.updated_at ?? found.updated_at,
         updated_by: input.updated_by ?? found.updated_by,
@@ -85,16 +89,19 @@ export class TaskStatusService {
     }
   }
 
-  async delete(id: string, audit: Partial<TaskStatus>): Promise<{ id: string; name: string }> {
+  async delete(
+    id: string,
+    audit: Partial<TaskStatus>,
+  ): Promise<{ id: string; name: string }> {
     try {
       const result = await this.findById(id);
       await this.repository.softDelete({ ...result, ...audit });
       return {
         id: result.id,
         name: result.name,
-      }
+      };
     } catch (error) {
-      throw error
+      throw error;
     }
   }
 

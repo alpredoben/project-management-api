@@ -1,4 +1,4 @@
-import { body, param } from "express-validator";
+import { body, param, query } from "express-validator";
 import {
   atLeastOneOf,
   listQueryValidation,
@@ -8,7 +8,11 @@ import {
   required,
   t,
 } from "../../shared/utils/validation.util";
-import { PROJECT_MILESTONE_SORT_FIELDS, PROJECT_SORT_FIELDS } from "./dto";
+import {
+  PROJECT_FILTER_FIELDS,
+  PROJECT_MILESTONE_SORT_FIELDS,
+  PROJECT_SORT_FIELDS,
+} from "./dto";
 
 const nameValidation = (optional = false) => {
   const validation = body("name");
@@ -24,22 +28,6 @@ const nameValidation = (optional = false) => {
     .bail()
     .isLength({ max: 150 })
     .withMessage(maxLength("name", 150));
-};
-
-const keyValidation = (optional = false) => {
-  const validation = body("key");
-  if (optional) validation.optional();
-  else validation.exists().withMessage(required("key")).bail();
-  return validation
-    .isString()
-    .withMessage(mustText("key"))
-    .bail()
-    .trim()
-    .notEmpty()
-    .withMessage(required("key"))
-    .bail()
-    .isLength({ max: 20 })
-    .withMessage(maxLength("key", 20));
 };
 
 const workspaceIdBodyValidation = (optional = false) => {
@@ -72,15 +60,17 @@ const dateValidation = (field: "start_date" | "end_date") =>
     .isISO8601({ strict: true })
     .withMessage(t("error.default.invalidFormat", { m: field }));
 
-const dateRangeValidation = body().custom((_value, { req }) => {
-  const { start_date, end_date } = req.body ?? {};
-  return !start_date || !end_date || end_date >= start_date;
-}).withMessage(
-  t("error.default.afterOrEqual", {
-    m: "end_date",
-    target: "start_date",
-  }),
-);
+const dateRangeValidation = body()
+  .custom((_value, { req }) => {
+    const { start_date, end_date } = req.body ?? {};
+    return !start_date || !end_date || end_date >= start_date;
+  })
+  .withMessage(
+    t("error.default.afterOrEqual", {
+      m: "end_date",
+      target: "start_date",
+    }),
+  );
 
 const nullableRequiredUuidValidation = (
   field: "project_type_id" | "project_status_id",
@@ -93,7 +83,13 @@ const nullableRequiredUuidValidation = (
     .isUUID()
     .withMessage(mustUUID(field));
 
-export const projectListValidation = listQueryValidation(PROJECT_SORT_FIELDS);
+export const projectListValidation = [
+  ...listQueryValidation(PROJECT_SORT_FIELDS),
+  ...PROJECT_FILTER_FIELDS.map((field) =>
+    query(field).optional().isUUID().withMessage(mustUUID(field)),
+  ),
+];
+
 export const projectMilestoneListValidation = listQueryValidation(
   PROJECT_MILESTONE_SORT_FIELDS,
 );
@@ -106,7 +102,6 @@ export const projectCreateValidation = [
   nullableUuidBodyValidation("project_type_id"),
   nullableUuidBodyValidation("project_status_id"),
   nameValidation(),
-  keyValidation(),
   descriptionValidation(),
   dateValidation("start_date"),
   dateValidation("end_date"),
@@ -118,7 +113,6 @@ export const projectUpdateValidation = [
   nullableUuidBodyValidation("project_type_id"),
   nullableUuidBodyValidation("project_status_id"),
   nameValidation(true),
-  keyValidation(true),
   descriptionValidation(),
   dateValidation("start_date"),
   dateValidation("end_date"),
