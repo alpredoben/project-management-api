@@ -8,6 +8,7 @@ import { Task } from "../entities/task.entity";
 import { User } from "../entities/user.entity";
 import { TaskType } from "../entities/task_type.entity";
 import { TaskStatus } from "../entities/task_status.entity";
+import { createSlug, generateKeyCode } from "../../shared/utils/helper";
 
 const workspaceRecord = [
   {
@@ -33,7 +34,7 @@ const workspaceRecord = [
                 "end_date": "2026-11-27",
                 "mom_number": "DR001",
                 "mom_date": "2026-11-26",
-                "task_status": "backlog",
+                "task_status": "Backlog",
                 "task_type": "feature"
               },
               {
@@ -45,7 +46,7 @@ const workspaceRecord = [
                 "end_date": "2026-11-27",
                 "mom_number": "DR001",
                 "mom_date": "2026-11-26",
-                "task_status": "backlog",
+                "task_status": "Backlog",
                 "task_type": "feature"
               },
               {
@@ -57,7 +58,7 @@ const workspaceRecord = [
                 "end_date": "2026-11-28",
                 "mom_number": "DR001",
                 "mom_date": "2026-11-26",
-                "task_status": "backlog",
+                "task_status": "Backlog",
                 "task_type": "feature"
               },
               {
@@ -69,7 +70,7 @@ const workspaceRecord = [
                 "end_date": "2026-11-28",
                 "mom_number": "DR001",
                 "mom_date": "2026-11-26",
-                "task_status": "backlog",
+                "task_status": "Backlog",
                 "task_type": "feature"
               },
               {
@@ -81,7 +82,7 @@ const workspaceRecord = [
                 "end_date": "2026-11-29",
                 "mom_number": "DR001",
                 "mom_date": "2026-11-26",
-                "task_status": "backlog",
+                "task_status": "Backlog",
                 "task_type": "feature"
               }
             ]
@@ -172,6 +173,7 @@ export class ExampleSeeder {
         repoWorkspace,
         {
           name: elWorkspace.name,
+          slug: createSlug(elWorkspace.name),
           created_at: createAt,
           updated_at: createAt,
           created_by: findUser.id,
@@ -198,6 +200,7 @@ export class ExampleSeeder {
           repo, 
           {
             name: element['name'],
+            key: generateKeyCode(),
             workspace_id: id,
             description: element['description'],
             start_date: element['start_date'],
@@ -243,7 +246,8 @@ export class ExampleSeeder {
         )
 
         if(result) {
-          await this.executeTask(manager, user, id, result.id, element['milestones'], createAt)
+          console.log(`Milestone success make (${result.title} - ${result.id})`)
+          await this.executeTask(manager, user, id, result.id, element['tasks'], createAt)
         }
       }
 
@@ -273,7 +277,7 @@ export class ExampleSeeder {
           }
         })
 
-        await this.makeTask(
+        const result = await this.makeTask(
           repo, 
           {
             project_id: projectId,
@@ -281,6 +285,7 @@ export class ExampleSeeder {
             task_type_id: taskType?.id,
             task_status_id: taskStatus?.id,
             title: element['title'],
+            task_key:  generateKeyCode(),
             description: element['description'],
             priority: element['priority'],
             estimated_hours: element['estimated_hours'],
@@ -296,6 +301,10 @@ export class ExampleSeeder {
           projectId,
           milestoneId
         )
+
+        if(result) {
+          console.log(`Make task ${result.title} - [${result.id}]`)
+        }
       }
 
     }
