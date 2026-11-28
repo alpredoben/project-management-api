@@ -50,6 +50,7 @@ export class ResponseAPI {
     statusCode: number,
     message: string,
     errors?: In_API_ErrorFormat[],
+    data?: object | null,
   ): Response {
     const response: In_RESPONSE_Error = {
       success: false,
@@ -60,6 +61,11 @@ export class ResponseAPI {
     // Hanya masukkan array "errors" ke dalam response jika data errors-nya ada
     if (errors && errors.length > 0) {
       response.errors = errors;
+    }
+
+    // Data pendukung (mis. snapshot terbaru pada 409 Conflict)
+    if (data) {
+      response.data = data;
     }
 
     response.timestamp = new Date().toISOString();

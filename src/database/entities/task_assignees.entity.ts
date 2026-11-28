@@ -14,7 +14,7 @@ export class TaskAssignee extends AuditBaseEntity {
   @Column({ name: 'task_id', type: 'uuid' })
   task_id!: string;
 
-  @ManyToOne(() => Task, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Task, (item) => item.task_assigners , { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'task_id' })
   task!: Task;
 

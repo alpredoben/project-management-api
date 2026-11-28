@@ -9,7 +9,6 @@ export const TASK_SORT_FIELDS = [
   "milestone_id",
   "task_type_id",
   "task_status_id",
-  "user_requested_id",
   "start_date",
   "end_date",
   "created_at",
@@ -28,7 +27,6 @@ export const TASK_UUID_FILTER_FIELDS = [
   "milestone_id",
   "task_type_id",
   "task_status_id",
-  "user_requested_id",
 ] as const;
 
 export const TASK_FILTER_FIELDS = [
@@ -43,4 +41,26 @@ export type TaskListQuery = In_DTO_ListQuery<TaskSortField> &
 export type TaskTrackingQuery = {
   project_id: string;
   task_status_id?: string;
+};
+
+
+export interface In_TaskTracking { total_tasks: number; result: Record<string, any>[] }
+
+export type TaskChangeStatusBody = {
+  task_status_id: string;
+  expected_version: number;
+};
+
+export type TaskStatusSnapshot = {
+  id: string;
+  task_status_id: string | null;
+  version: number;
+  updated_at: Date;
+};
+
+export type TaskChangeStatusOutcome = "updated" | "noop" | "conflict";
+
+export type TaskChangeStatusResult = {
+  outcome: TaskChangeStatusOutcome;
+  task: TaskStatusSnapshot;
 };

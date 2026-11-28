@@ -32,7 +32,6 @@
               "milestone_id",
               "task_type_id",
               "task_status_id",
-              "user_requested_id",
               "start_date",
               "end_date",
               "created_at",
@@ -62,11 +61,6 @@
         },
         {
           "name": "task_status_id",
-          "in": "query",
-          "schema": { "type": "string", "format": "uuid" }
-        },
-        {
-          "name": "user_requested_id",
           "in": "query",
           "schema": { "type": "string", "format": "uuid" }
         },
@@ -170,7 +164,7 @@
             }
           }
         },
-        "400": { "description": "Invalid task data or title already exists in the project." },
+        "400": { "description": "Invalid task data (task_status_id kosong/null, milestone bukan milik project) or title already exists in the project." },
         "404": {
           "description": "Project, milestone, task type, task status, or requester not found."
         }
@@ -207,9 +201,94 @@
             }
           }
         },
-        "400": { "description": "Invalid task data or title already exists in the project." },
+        "400": { "description": "Invalid task data (milestone bukan milik project) or title already exists in the project." },
         "404": {
           "description": "Task or referenced project, milestone, type, status, or requester not found."
+        }
+      }
+    }
+  },
+  "/tasks/{id}/change-status": {
+    "put": {
+      "tags": [
+        "Task"
+      ],
+      "summary": "Change task status",
+      "description": "Memindahkan task ke status lain (drag & drop board) dengan optimistic concurrency.\n\n- Request bersifat state-based: \"set status = X\", bukan \"pindah dari A ke B\".\n- `expected_version` harus sama dengan `version` task yang terakhir diterima klien (dari `/tasks/list`, `/tasks/find/{id}`, atau `/tasks/tracking`). Jika berbeda, server membalas 409 beserta data terbaru.\n- Jika status tujuan sama dengan status saat ini, atau `Idempotency-Key` sudah pernah diproses untuk task ini, server membalas 200 tanpa menulis ke database.\n- Perubahan status dan pencatatan histori dilakukan dalam satu transaksi.",
+      "security": [
+        {
+          "bearerAuth": []
+        }
+      ],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID task.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        {
+          "name": "Idempotency-Key",
+          "in": "header",
+          "required": false,
+          "description": "UUID unik per aksi drag. Kirim ulang key yang sama saat retry (mis. timeout) agar perubahan tidak diproses dua kali.",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "example": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ChangeTaskStatusDto"
+            },
+            "example": {
+              "task_status_id": "3f2b8a52-6c1d-4e0a-9d3b-1a2b3c4d5e6f",
+              "expected_version": 3
+            }
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Status berhasil diubah, atau tidak ada perubahan (status sudah sama / Idempotency-Key sudah diproses). Berisi snapshot task terbaru.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeTaskStatusResponse"
+              }
+            }
+          }
+        },
+        "400": {
+          "description": "Body atau header tidak valid (task_status_id/expected_version/Idempotency-Key)."
+        },
+        "401": {
+          "description": "Token tidak ada atau tidak valid."
+        },
+        "404": {
+          "description": "Task tidak ditemukan."
+        },
+        "409": {
+          "description": "Versi basi: task sudah diubah oleh request lain. Response berisi snapshot terbaru agar klien bisa sinkron.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeTaskStatusConflictResponse"
+              }
+            }
+          }
+        },
+        "422": {
+          "description": "task_status_id tidak valid (tidak ada atau sudah dihapus)."
         }
       }
     }

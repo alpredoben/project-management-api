@@ -30,6 +30,8 @@ export interface In_RESPONSE_Error {
   success: boolean;
   message: string;
   errors?: In_API_ErrorFormat[];
+  /** Data pendukung, mis. snapshot terbaru task pada 409 Conflict. */
+  data?: object | Record<string, any> | null;
   timestamp: string;
 }
 

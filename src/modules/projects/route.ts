@@ -28,6 +28,11 @@ router.get(
   validate(projectIdValidation),
   controller.findById,
 );
+router.get(
+  "/task-tracking/:id",
+  authMiddleware,
+  controller.taskTracking,
+);
 router.post(
   "/create",
   authMiddleware,

@@ -84,14 +84,36 @@
       ],
       "responses": {
         "200": {
-          "description": "Project found.",
           "content": {
             "application/json": {
               "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
             }
           }
-        },
-        "404": { "description": "Project not found." }
+        }
+      }
+    }
+  },
+  "/projects/task-tracking/{id}": {
+    "get": {
+      "tags": ["Project"],
+      "summary": "Get all task by project Id",
+      "security": [{ "bearerAuth": [] }],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string", "format": "uuid" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
+            }
+          }
+        }
       }
     }
   },
@@ -116,9 +138,6 @@
               "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
             }
           }
-        },
-        "404": {
-          "description": "Workspace, project type, or project status not found."
         }
       }
     }
@@ -152,9 +171,6 @@
               "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
             }
           }
-        },
-        "404": {
-          "description": "Project or referenced workspace, type, or status not found."
         }
       }
     }
@@ -180,8 +196,7 @@
               "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
             }
           }
-        },
-        "404": { "description": "Project not found." }
+        }
       }
     }
   },
@@ -214,8 +229,7 @@
               "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
             }
           }
-        },
-        "404": { "description": "Project or status not found." }
+        }
       }
     }
   },

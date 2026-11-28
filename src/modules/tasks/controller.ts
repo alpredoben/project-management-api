@@ -1,11 +1,14 @@
+import { RequestHandler } from "express";
 import { HTTP_STATUS } from "../../shared/constants";
 import { handle, handleList, pick } from "../../shared/utils/controller.util";
 import {
-  convertToString,
   generateKeyCode,
+  getStringMessage,
   makeBaseAudit,
+  makeSuccessMessage,
   reqIdParam,
 } from "../../shared/utils/helper";
+import { ResponseAPI } from "../../shared/utils/response-api.util";
 import {
   TASK_FILTER_FIELDS,
   TASK_SORT_FIELDS,
@@ -33,8 +36,7 @@ export class TaskController {
       project_id: req.body.project_id,
       milestone_id: req.body.milestone_id ?? null,
       task_type_id: req.body.task_type_id ?? null,
-      task_status_id: req.body.task_status_id ?? null,
-      user_requested_id: req.body.user_requested_id ?? null,
+      task_status_id: req.body.task_status_id,
       task_key: generateKeyCode(),
       title: req.body.title,
       description: req.body.description ?? null,
@@ -54,8 +56,6 @@ export class TaskController {
         "project_id",
         "milestone_id",
         "task_type_id",
-        "task_status_id",
-        "user_requested_id",
         "title",
         "description",
         "priority",
@@ -73,10 +73,38 @@ export class TaskController {
     service.delete(reqIdParam(req), makeBaseAudit(req, "delete")),
   );
 
-  tracking = handle(HTTP_STATUS.OK, "retrieved", "task tracking", (req) =>
-    service.fetchTracking({
-      project_id: convertToString(req.query["project_id"]) as string,
-      task_status_id: convertToString(req.query["task_status_id"]),
-    }),
-  );
+  changeStatus: RequestHandler = async (req, res, next) => {
+    try {
+      const { outcome, task } = await service.changeStatus(reqIdParam(req), {
+        task_status_id: req.body.task_status_id,
+        expected_version: Number(req.body.expected_version),
+        idempotency_key: req.header("Idempotency-Key") ?? null,
+        audit: makeBaseAudit(req, "update"),
+      });
+
+      if (outcome === "conflict") {
+        ResponseAPI.error(
+          res,
+          HTTP_STATUS.CONFLICT,
+          getStringMessage(
+            req,
+            "error.default.conflict",
+            "Data tugas sudah berubah, silakan sinkronkan ulang.",
+          ),
+          undefined,
+          task,
+        );
+        return;
+      }
+
+      ResponseAPI.success(
+        res,
+        HTTP_STATUS.OK,
+        makeSuccessMessage(req, "updated", "task"),
+        task,
+      );
+    } catch (error) {
+      next(error);
+    }
+  };
 }

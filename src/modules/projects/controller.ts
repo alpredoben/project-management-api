@@ -21,6 +21,7 @@ import {
   ProjectSortField,
 } from "./dto";
 import { projectService as service } from "./service";
+import { taskService } from '../tasks/service'
 
 export class ProjectController {
   fetchPagination = handleList<ProjectSortField, ProjectFilterField>(
@@ -35,6 +36,12 @@ export class ProjectController {
   findById = handle(HTTP_STATUS.OK, "retrieved", "proyek", (req) =>
     service.findById(reqIdParam(req)),
   );
+
+  taskTracking = handle(HTTP_STATUS.OK, "retrieved", "task tracking", (req) => {
+    return taskService.fetchTracking(reqIdParam(req))
+  });
+
+  
 
   create = handle(HTTP_STATUS.CREATED, "created", "proyek", (req) =>
     service.create({

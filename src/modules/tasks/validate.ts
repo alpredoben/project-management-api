@@ -1,4 +1,4 @@
-import { body, param, query } from "express-validator";
+import { body, header, param, query } from "express-validator";
 import {
   atLeastOneOf,
   listQueryValidation,
@@ -38,17 +38,23 @@ const projectIdBodyValidation = (optional = false) => {
   return validation.isUUID().withMessage(mustUUID("project_id"));
 };
 
-const nullableUuidBodyValidation = (
-  field:
-    | "milestone_id"
-    | "task_type_id"
-    | "task_status_id"
-    | "user_requested_id",
-) =>
+const nullableUuidBodyValidation = (field: "milestone_id" | "task_type_id") =>
   body(field)
     .optional({ nullable: true })
     .isUUID()
     .withMessage(mustUUID(field));
+
+/** Khusus create: wajib diisi, tidak boleh kosong/null. */
+const taskStatusIdBodyValidation = () =>
+  body("task_status_id")
+    .exists()
+    .withMessage(required("task_status_id"))
+    .bail()
+    .notEmpty()
+    .withMessage(required("task_status_id"))
+    .bail()
+    .isUUID()
+    .withMessage(mustUUID("task_status_id"));
 
 const descriptionValidation = () =>
   body("description")
@@ -138,8 +144,7 @@ export const taskCreateValidation = [
   projectIdBodyValidation(),
   nullableUuidBodyValidation("milestone_id"),
   nullableUuidBodyValidation("task_type_id"),
-  nullableUuidBodyValidation("task_status_id"),
-  nullableUuidBodyValidation("user_requested_id"),
+  taskStatusIdBodyValidation(),
   titleValidation(),
   descriptionValidation(),
   priorityValidation(),
@@ -155,8 +160,6 @@ const UPDATABLE_FIELDS = [
   "project_id",
   "milestone_id",
   "task_type_id",
-  "task_status_id",
-  "user_requested_id",
   "title",
   "description",
   "priority",
@@ -171,8 +174,6 @@ export const taskUpdateValidation = [
   projectIdBodyValidation(true),
   nullableUuidBodyValidation("milestone_id"),
   nullableUuidBodyValidation("task_type_id"),
-  nullableUuidBodyValidation("task_status_id"),
-  nullableUuidBodyValidation("user_requested_id"),
   titleValidation(true),
   descriptionValidation(),
   priorityValidation(),
@@ -186,6 +187,25 @@ export const taskUpdateValidation = [
     UPDATABLE_FIELDS,
     t("error.default.required", { m: UPDATABLE_FIELDS.join(", ") }),
   ),
+];
+
+export const taskChangeStatusValidation = [
+  body("task_status_id")
+    .exists()
+    .withMessage(required("task_status_id"))
+    .bail()
+    .isUUID()
+    .withMessage(mustUUID("task_status_id")),
+  body("expected_version")
+    .exists()
+    .withMessage(required("expected_version"))
+    .bail()
+    .isInt({ min: 1 })
+    .withMessage(t("error.default.invalidFormat", { m: "expected_version" })),
+  header("Idempotency-Key")
+    .optional()
+    .isUUID()
+    .withMessage(mustUUID("Idempotency-Key")),
 ];
 
 export { TASK_UUID_FILTER_FIELDS };

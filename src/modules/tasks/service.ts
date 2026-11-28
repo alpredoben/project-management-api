@@ -8,7 +8,12 @@ import { projectService } from "../projects/service";
 import { taskStatusService } from "../task-status/service";
 import { taskTypeService } from "../task-types/service";
 import { userService } from "../user/service";
-import { TaskListQuery, TaskTrackingQuery } from "./dto";
+import {
+  In_TaskTracking,
+  TaskChangeStatusResult,
+  TaskListQuery,
+  TaskTrackingQuery,
+} from "./dto";
 import { TaskRepository } from "./repository";
 
 export class TaskService {
@@ -30,30 +35,23 @@ export class TaskService {
     return task;
   }
 
-  async fetchTracking(
-    query: TaskTrackingQuery,
-  ): Promise<{ total_tasks: number; tasks: Task[] }> {
-    await projectService.findById(query.project_id, false);
-    if (query.task_status_id) {
-      await taskStatusService.findById(query.task_status_id);
-    }
-
-    const { data, total } = await this.repository.fetchTracking(query);
-    return { total_tasks: total, tasks: data };
+  async fetchTracking(projectId: string): Promise<Partial<Task>[]> {
+    return await this.repository.fetchTracking(projectId);
   }
 
   async create(
-    input: Partial<Task> & Pick<Task, "project_id" | "title" | "task_key">,
+    input: Partial<Task> &
+      Pick<Task, "project_id" | "title" | "task_key" | "task_status_id">,
   ): Promise<Task> {
     await this.validateReferences(input);
+    await this.validateMilestoneInProject(input.milestone_id, input.project_id);
     await this.validateUniqueTitle(input.title, input.project_id);
     this.validateDateRange(input.start_date, input.end_date);
 
-    const task = this.repository.create({
+    const saved = await this.repository.createWithHistory({
       ...input,
       title: input.title.trim(),
     });
-    const saved = await this.repository.save(task);
     return this.findById(saved.id, false);
   }
 
@@ -64,6 +62,14 @@ export class TaskService {
 
     // 2. Validasi referensi (project, milestone, type, status, user)
     await this.validateReferences(input);
+
+    // 2b. Milestone akhir harus milik project akhir
+    if (input.project_id !== undefined || input.milestone_id !== undefined) {
+      await this.validateMilestoneInProject(
+        input.milestone_id !== undefined ? input.milestone_id : task.milestone_id,
+        input.project_id ?? task.project_id,
+      );
+    }
 
     // 3. Validasi title unik terhadap task lain (ID berbeda) pada proyek akhir
     if (input.title !== undefined || input.project_id !== undefined) {
@@ -80,10 +86,6 @@ export class TaskService {
       task.milestone_id = input.milestone_id;
     if (input.task_type_id !== undefined)
       task.task_type_id = input.task_type_id;
-    if (input.task_status_id !== undefined)
-      task.task_status_id = input.task_status_id;
-    if (input.user_requested_id !== undefined)
-      task.user_requested_id = input.user_requested_id;
     if (input.title !== undefined) task.title = input.title.trim();
     if (input.description !== undefined) task.description = input.description;
     if (input.priority !== undefined) task.priority = input.priority;
@@ -103,7 +105,31 @@ export class TaskService {
     await this.repository.save(task);
 
     // 7. Ambil ulang agar response berisi data terbaru
-    return this.findById(id);
+    return this.findById(id, false);
+  }
+
+  async changeStatus(
+    id: string,
+    input: {
+      task_status_id: string;
+      expected_version: number;
+      idempotency_key: string | null;
+      audit: Partial<Task>;
+    },
+  ): Promise<TaskChangeStatusResult> {
+    await this.assertStatusUsable(input.task_status_id);
+
+    const result = await this.repository.changeStatus({
+      id,
+      taskStatusId: input.task_status_id,
+      expectedVersion: input.expected_version,
+      audit: input.audit,
+      idempotencyKey: input.idempotency_key,
+    });
+    if (result.outcome === "not_found" || !result.task) {
+      throw notFoundError("tugas");
+    }
+    return { outcome: result.outcome, task: result.task };
   }
 
   async delete(
@@ -115,6 +141,42 @@ export class TaskService {
 
     await this.repository.softDelete({ ...task, ...audit });
     return { id: task.id, title: task.title };
+  }
+
+  /** Status harus ada dan tidak terhapus; jika tidak -> 422. */
+  private async assertStatusUsable(statusId: string): Promise<void> {
+    try {
+      await taskStatusService.findById(statusId);
+    } catch (error) {
+      if (!(error instanceof AppError)) throw error;
+      throw new AppError(
+        i18next.t("error.default.invalidFormat", {
+          m: "task_status_id",
+          defaultValue: "Status tugas tidak valid",
+        }),
+        HTTP_STATUS.UNPROCESSABLE_ENTITY,
+      );
+    }
+  }
+
+  /** Milestone (jika ada) harus milik project yang sama dengan task. */
+  private async validateMilestoneInProject(
+    milestoneId: string | null | undefined,
+    projectId: string,
+  ): Promise<void> {
+    if (!milestoneId) return;
+    const valid = await this.repository.milestoneBelongsToProject(
+      milestoneId,
+      projectId,
+    );
+    if (!valid) {
+      throw new AppError(
+        i18next.t("error.default.milestoneNotInProject", {
+          defaultValue: "Milestone tidak termasuk dalam proyek ini",
+        }),
+        HTTP_STATUS.BAD_REQUEST,
+      );
+    }
   }
 
   private async validateReferences(input: Partial<Task>): Promise<void> {
@@ -129,9 +191,6 @@ export class TaskService {
     }
     if (input.task_status_id) {
       await taskStatusService.findById(input.task_status_id);
-    }
-    if (input.user_requested_id) {
-      await userService.findById(input.user_requested_id);
     }
   }
 

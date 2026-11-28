@@ -14,10 +14,14 @@ export class TaskStatusRepository {
 
   async fetchAll(): Promise<Partial<TaskStatus>[]> {
     const results = this.taskStatuses
-      .createQueryBuilder("ts")
-      .select(["ts.id", "ts.name", "ts.color_code"])
-      .where("ts.deleted_at IS NULL")
-      .orderBy("ts.sequence_order", "ASC")
+      .createQueryBuilder("taskStatus")
+      .select([
+        "taskStatus.id as id",
+        "taskStatus.name as name",
+        "taskStatus.color_code as color_code"
+      ])
+      .where("taskStatus.deleted_at IS NULL")
+      .orderBy("taskStatus.sequence_order", "ASC")
       .getRawMany();
     return results;
   }

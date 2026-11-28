@@ -13,10 +13,11 @@ export const SCHEMA_NAMES = {
   // Task
   TASKS: "tasks",
   TASK_STATUS: "task_status",
+  TASK_STATUS_HISTORIES: "task_status_histories",
   TASK_TYPES: "task_types",
   TASK_ASSIGNEES: "task_assignees",
   TASK_SCHEDULERS: "task_schedulers",
-  TASK_ADDITIONAL_ATTACHMENTS: 'task_additional_attachments',
+  TASK_ATTACHMENTS: 'task_attachments',
   TASK_COMMENTS: 'task_comments',
   TASK_LIKES: "task_likes",
 

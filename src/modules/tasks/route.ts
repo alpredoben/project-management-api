@@ -3,6 +3,7 @@ import { authMiddleware } from "../../middleware/auth.middleware";
 import { validationMiddleware as validate } from "../../middleware/validation.middleware";
 import { TaskController } from "./controller";
 import {
+  taskChangeStatusValidation,
   taskCreateValidation,
   taskIdValidation,
   taskListValidation,
@@ -18,12 +19,6 @@ router.get(
   authMiddleware,
   validate(taskListValidation),
   controller.fetchPagination,
-);
-router.get(
-  "/tracking",
-  authMiddleware,
-  validate(taskTrackingValidation),
-  controller.tracking,
 );
 router.get(
   "/find/:id",
@@ -42,6 +37,12 @@ router.put(
   authMiddleware,
   validate([...taskIdValidation, ...taskUpdateValidation]),
   controller.update,
+);
+router.put(
+  "/:id/change-status",
+  authMiddleware,
+  validate([...taskIdValidation, ...taskChangeStatusValidation]),
+  controller.changeStatus,
 );
 router.delete(
   "/delete/:id",

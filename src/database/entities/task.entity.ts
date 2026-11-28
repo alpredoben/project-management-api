@@ -6,21 +6,23 @@ import {
   JoinColumn,
   OneToMany,
   Index,
+  VersionColumn,
 } from "typeorm";
 import { AuditBaseEntity } from "./base.entity";
-import { User } from "./user.entity";
 import { SCHEMA_NAMES } from "../../shared/constants/schemaNames";
 import { Project } from "./project.entity";
 import { Milestone } from "./milestone.entity";
 import { TaskType } from "./task_type.entity";
 import { TaskStatus } from "./task_status.entity";
+import { TaskAssignee } from "./task_assignees.entity";
+import { TaskAttachments } from "./task_attachments.entity";
 
 @Entity({ name: SCHEMA_NAMES.TASKS })
 @Index(["project_id"])
 @Index(["milestone_id"])
 @Index(["task_status_id"])
-@Index(["user_requested_id"])
 @Index(["task_key"])
+@Index("idx_tasks_project_status", ["project_id", "task_status_id"])
 export class Task extends AuditBaseEntity {
   @PrimaryGeneratedColumn("uuid")
   id!: string;
@@ -52,13 +54,6 @@ export class Task extends AuditBaseEntity {
   @ManyToOne(() => TaskStatus, { onDelete: "SET NULL", nullable: true })
   @JoinColumn({ name: "task_status_id" })
   task_status!: TaskStatus;
-
-  @Column({ name: "user_requested_id", type: "uuid", nullable: true })
-  user_requested_id!: string;
-
-  @ManyToOne(() => User, { onDelete: "SET NULL", nullable: true })
-  @JoinColumn({ name: "user_requested_id" })
-  user_requested!: User;
 
   @Column({ name: "task_key", type: "varchar", length: 50, nullable: false })
   task_key!: string;
@@ -100,4 +95,16 @@ export class Task extends AuditBaseEntity {
 
   @Column({ name: "mom_date", type: "date", nullable: true })
   mom_date!: string;
+
+  /** Dipakai untuk optimistic concurrency; otomatis +1 setiap save(). */
+  @VersionColumn({ type: "int", default: 1 })
+  version!: number;
+
+  @OneToMany(() => TaskAssignee, (item) => item.task)
+  task_assigners!: TaskAssignee[];
+
+
+  @OneToMany(() => TaskAttachments, (item) => item.task)
+  task_attachments!: TaskAttachments[];
+
 }

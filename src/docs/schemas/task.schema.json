@@ -1,90 +1,21 @@
 {
-  "Task": {
-    "type": "object",
-    "required": [
-      "id",
-      "project_id",
-      "task_key",
-      "title",
-      "priority",
-      "estimated_hours",
-      "created_at",
-      "updated_at"
-    ],
-    "properties": {
-      "id": { "type": "string", "format": "uuid" },
-      "project_id": { "type": "string", "format": "uuid" },
-      "milestone_id": { "type": "string", "format": "uuid", "nullable": true },
-      "task_type_id": { "type": "string", "format": "uuid", "nullable": true },
-      "task_status_id": { "type": "string", "format": "uuid", "nullable": true },
-      "user_requested_id": { "type": "string", "format": "uuid", "nullable": true },
-      "task_key": { "type": "string", "maxLength": 50 },
-      "title": { "type": "string", "maxLength": 255 },
-      "description": { "type": "string", "nullable": true },
-      "priority": {
-        "type": "string",
-        "enum": ["low", "medium", "high", "critical"],
-        "default": "medium"
-      },
-      "estimated_hours": {
-        "type": "number",
-        "minimum": 0,
-        "maximum": 999.99,
-        "default": 0
-      },
-      "start_date": { "type": "string", "format": "date-time", "nullable": true },
-      "end_date": { "type": "string", "format": "date-time", "nullable": true },
-      "mom_number": { "type": "string", "maxLength": 100, "nullable": true },
-      "mom_date": { "type": "string", "format": "date", "nullable": true },
-      "created_at": { "type": "string", "format": "date-time" },
-      "updated_at": { "type": "string", "format": "date-time" },
-      "project": {
-        "type": "object",
-        "nullable": true,
-        "properties": {
-          "id": { "type": "string", "format": "uuid" },
-          "name": { "type": "string" },
-          "key": { "type": "string" }
-        }
-      },
-      "milestone": {
-        "type": "object",
-        "nullable": true,
-        "properties": {
-          "id": { "type": "string", "format": "uuid" },
-          "title": { "type": "string" }
-        }
-      },
-      "task_type": {
-        "type": "object",
-        "nullable": true,
-        "properties": {
-          "id": { "type": "string", "format": "uuid" },
-          "name": { "type": "string" },
-          "description": { "type": "string", "nullable": true }
-        }
-      },
-      "task_status": {
-        "type": "object",
-        "nullable": true,
-        "properties": {
-          "id": { "type": "string", "format": "uuid" },
-          "name": { "type": "string" },
-          "color_code": { "type": "string" },
-          "sequence_order": { "type": "integer" }
-        }
-      }
-    }
-  },
   "CreateTaskDto": {
     "type": "object",
-    "required": ["project_id", "title"],
+    "required": ["project_id", "task_status_id", "title"],
     "properties": {
       "project_id": { "type": "string", "format": "uuid" },
-      "milestone_id": { "type": "string", "format": "uuid", "nullable": true },
+      "milestone_id": {
+        "type": "string",
+        "format": "uuid",
+        "nullable": true,
+        "description": "Harus milestone milik project yang sama dengan task."
+      },
       "task_type_id": { "type": "string", "format": "uuid", "nullable": true },
-      "task_status_id": { "type": "string", "format": "uuid", "nullable": true },
-      "user_requested_id": { "type": "string", "format": "uuid", "nullable": true },
+      "task_status_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Wajib. Status awal task (menentukan kolom di board)."
+      },
       "title": { "type": "string", "maxLength": 255 },
       "description": { "type": "string", "nullable": true },
       "priority": {
@@ -109,10 +40,13 @@
     "minProperties": 1,
     "properties": {
       "project_id": { "type": "string", "format": "uuid" },
-      "milestone_id": { "type": "string", "format": "uuid", "nullable": true },
+      "milestone_id": {
+        "type": "string",
+        "format": "uuid",
+        "nullable": true,
+        "description": "Harus milestone milik project yang sama dengan task."
+      },
       "task_type_id": { "type": "string", "format": "uuid", "nullable": true },
-      "task_status_id": { "type": "string", "format": "uuid", "nullable": true },
-      "user_requested_id": { "type": "string", "format": "uuid", "nullable": true },
       "title": { "type": "string", "maxLength": 255 },
       "description": { "type": "string", "nullable": true },
       "priority": {
@@ -128,6 +62,53 @@
       "end_date": { "type": "string", "format": "date-time", "nullable": true },
       "mom_number": { "type": "string", "maxLength": 100, "nullable": true },
       "mom_date": { "type": "string", "format": "date", "nullable": true }
+    }
+  },
+  "ChangeTaskStatusDto": {
+    "type": "object",
+    "required": ["task_status_id", "expected_version"],
+    "properties": {
+      "task_status_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "ID status tujuan."
+      },
+      "expected_version": {
+        "type": "integer",
+        "minimum": 1,
+        "description": "Nilai `version` task yang terakhir diketahui klien."
+      }
+    }
+  },
+  "TaskStatusSnapshot": {
+    "type": "object",
+    "required": ["id", "task_status_id", "version", "updated_at"],
+    "properties": {
+      "id": { "type": "string", "format": "uuid" },
+      "task_status_id": { "type": "string", "format": "uuid", "nullable": true },
+      "version": { "type": "integer", "minimum": 1 },
+      "updated_at": { "type": "string", "format": "date-time" }
+    }
+  },
+  "ChangeTaskStatusResponse": {
+    "type": "object",
+    "properties": {
+      "success": { "type": "boolean", "example": true },
+      "message": { "type": "string", "example": "Data task berhasil diperbarui." },
+      "data": { "$ref": "#/components/schemas/TaskStatusSnapshot" },
+      "timestamp": { "type": "string", "format": "date-time" }
+    }
+  },
+  "ChangeTaskStatusConflictResponse": {
+    "type": "object",
+    "properties": {
+      "success": { "type": "boolean", "example": false },
+      "message": {
+        "type": "string",
+        "example": "Data tugas sudah berubah, silakan sinkronkan ulang."
+      },
+      "data": { "$ref": "#/components/schemas/TaskStatusSnapshot" },
+      "timestamp": { "type": "string", "format": "date-time" }
     }
   },
   "TaskTrackingResult": {

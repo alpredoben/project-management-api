@@ -1,21 +1,28 @@
 import { IsNull, Repository } from "typeorm";
 import { OpenDataSource } from "../../database/data-source";
+import { Milestone } from "../../database/entities/milestone.entity";
 import { Task } from "../../database/entities/task.entity";
+import { TaskStatusHistory } from "../../database/entities/task_status_history.entity";
 import { In_API_AttributMeta } from "../../interfaces/responseApi.interface";
 import { toPaginationResult } from "../../shared/utils/pagination.util";
 import {
   TASK_FILTER_FIELDS,
   TaskFilterField,
+  TaskChangeStatusOutcome,
   TaskListQuery,
-  TaskTrackingQuery,
+  TaskStatusSnapshot,
 } from "./dto";
+
+type ChangeStatusRepoResult = {
+  outcome: TaskChangeStatusOutcome | "not_found";
+  task: TaskStatusSnapshot | null;
+};
 
 const FILTER_COLUMNS: Record<TaskFilterField, string> = {
   project_id: "task.project_id",
   milestone_id: "task.milestone_id",
   task_type_id: "task.task_type_id",
   task_status_id: "task.task_status_id",
-  user_requested_id: "task.user_requested_id",
   priority: "task.priority",
 };
 
@@ -25,7 +32,6 @@ const TASK_COLUMNS = [
   "task.milestone_id",
   "task.task_type_id",
   "task.task_status_id",
-  "task.user_requested_id",
   "task.task_key",
   "task.title",
   "task.description",
@@ -35,6 +41,7 @@ const TASK_COLUMNS = [
   "task.end_date",
   "task.mom_number",
   "task.mom_date",
+  "task.version",
   "task.created_at",
   "task.updated_at",
 ];
@@ -106,26 +113,40 @@ export class TaskRepository {
    * Daftar task milik satu proyek (opsional: satu status) beserta jumlahnya.
    * Tanpa paginasi, diurutkan berdasarkan urutan status lalu terbaru.
    */
-  async fetchTracking(
-    query: TaskTrackingQuery,
-  ): Promise<{ data: Task[]; total: number }> {
-    const queryBuilder = this.baseQuery().andWhere(
-      "task.project_id = :projectId",
-      { projectId: query.project_id },
-    );
-
-    if (query.task_status_id) {
-      queryBuilder.andWhere("task.task_status_id = :taskStatusId", {
-        taskStatusId: query.task_status_id,
-      });
-    }
-
-    const [data, total] = await queryBuilder
-      .orderBy("taskStatus.sequence_order", "ASC")
-      .addOrderBy("task.created_at", "DESC")
-      .getManyAndCount();
-
-    return { data, total };
+  async fetchTracking(projectId: string): Promise<Partial<Task>[]> {
+    const result = this.tasks.find({
+      where: {project_id: projectId, deleted_at: IsNull()},
+      relations: ["task_status", "task_type", "task_assigners", "task_assigners.user"],
+      select: {
+        id: true,
+        title: true,
+        start_date: true,
+        end_date: true,
+        description: true,
+        task_assigners: {
+          id: true,
+          user: {
+            id: true,
+            name: true,
+            avatar_url: true  
+          }
+        },
+        task_status: {
+          id: true,
+          name: true,
+          color_code: true
+        },
+        task_type: {
+          id: true,
+          name: true,
+        },
+        created_at: true,
+        updated_at: true,
+        estimated_hours: true,
+        version: true,
+      }
+    });
+    return result
   }
 
   findById(id: string, complex: boolean = true): Promise<Task | null> {
@@ -138,7 +159,6 @@ export class TaskRepository {
           milestone_id: true,
           task_type_id: true,
           task_status_id: true,
-          user_requested_id: true,
           task_key: true,
           title: true,
           description: true,
@@ -148,6 +168,7 @@ export class TaskRepository {
           end_date: true,
           mom_number: true,
           mom_date: true,
+          version: true,
           created_at: true,
           updated_at: true,
         }
@@ -163,7 +184,6 @@ export class TaskRepository {
         milestone_id: true,
         task_type_id: true,
         task_status_id: true,
-        user_requested_id: true,
         task_key: true,
         title: true,
         description: true,
@@ -173,6 +193,7 @@ export class TaskRepository {
         end_date: true,
         mom_number: true,
         mom_date: true,
+        version: true,
         created_at: true,
         updated_at: true,
         project: { id: true, name: true, key: true },
@@ -217,6 +238,140 @@ export class TaskRepository {
     }
 
     return queryBuilder.getOne();
+  }
+
+  /** Ringkasan ringan task untuk respons change-status. */
+  private toSnapshot(task: Task): TaskStatusSnapshot {
+    return {
+      id: task.id,
+      task_status_id: task.task_status_id ?? null,
+      version: task.version,
+      updated_at: task.updated_at,
+    };
+  }
+
+  /** True jika milestone aktif tersebut milik project yang dimaksud. */
+  async milestoneBelongsToProject(
+    milestoneId: string,
+    projectId: string,
+  ): Promise<boolean> {
+    const total = await OpenDataSource.getRepository(Milestone).count({
+      where: {
+        id: milestoneId,
+        project_id: projectId,
+        deleted_at: IsNull(),
+      },
+    });
+    return total > 0;
+  }
+
+  /** Simpan task + histori status awal dalam satu transaksi. */
+  async createWithHistory(data: Partial<Task>): Promise<Task> {
+    return OpenDataSource.transaction(async (manager) => {
+      const tasks = manager.getRepository(Task);
+      const saved = await tasks.save(tasks.create(data));
+
+      await manager.getRepository(TaskStatusHistory).insert({
+        task_id: saved.id,
+        from_status_id: null,
+        to_status_id: saved.task_status_id,
+        changed_by: data.created_by ?? null,
+        idempotency_key: null,
+      });
+      return saved;
+    });
+  }
+
+  /**
+   * Ubah status task secara atomik:
+   * lock baris (FOR UPDATE) -> cek idempotency/no-op -> cek versi
+   * -> UPDATE bersyarat versi -> INSERT histori, semuanya dalam satu transaksi.
+   */
+  async changeStatus(params: {
+    id: string;
+    taskStatusId: string;
+    expectedVersion: number;
+    audit: Partial<Task>;
+    idempotencyKey: string | null;
+  }): Promise<ChangeStatusRepoResult> {
+    const { id, taskStatusId, expectedVersion, audit, idempotencyKey } = params;
+    const snapshotSelect = {
+      id: true,
+      task_status_id: true,
+      version: true,
+      updated_at: true,
+    } as const;
+
+    return OpenDataSource.transaction<ChangeStatusRepoResult>(
+      async (manager) => {
+        const tasks = manager.getRepository(Task);
+        const histories = manager.getRepository(TaskStatusHistory);
+
+        const current = await tasks.findOne({
+          where: { id, deleted_at: IsNull() },
+          select: snapshotSelect,
+          lock: { mode: "pessimistic_write" },
+        });
+        if (!current) return { outcome: "not_found", task: null };
+
+        const currentSnapshot = this.toSnapshot(current);
+
+        // Retry dengan Idempotency-Key yang sudah diproses -> hasil sama
+        if (idempotencyKey) {
+          const seen = await histories.count({
+            where: { task_id: id, idempotency_key: idempotencyKey },
+          });
+          if (seen > 0) return { outcome: "noop", task: currentSnapshot };
+        }
+
+        // Status sudah sama -> no-op (200), tanpa menulis ke DB
+        if (current.task_status_id === taskStatusId) {
+          return { outcome: "noop", task: currentSnapshot };
+        }
+
+        // Versi klien basi -> konflik
+        if (current.version !== expectedVersion) {
+          return { outcome: "conflict", task: currentSnapshot };
+        }
+
+        const result = await tasks
+          .createQueryBuilder()
+          .update(Task)
+          .set({
+            task_status_id: taskStatusId,
+            ...(audit.updated_by !== undefined && {
+              updated_by: audit.updated_by,
+            }),
+            ...(audit.updated_at !== undefined && {
+              updated_at: audit.updated_at,
+            }),
+            version: () => "version + 1",
+          })
+          .where("id = :id AND version = :version AND deleted_at IS NULL", {
+            id,
+            version: expectedVersion,
+          })
+          .execute();
+
+        if (!result.affected) {
+          return { outcome: "conflict", task: currentSnapshot };
+        }
+
+        await histories.insert({
+          task_id: id,
+          from_status_id: current.task_status_id ?? null,
+          to_status_id: taskStatusId,
+          changed_by: audit.updated_by ?? null,
+          idempotency_key: idempotencyKey,
+        });
+
+        const updated = await tasks.findOneOrFail({
+          where: { id },
+          select: snapshotSelect,
+        });
+        return { outcome: "updated", task: this.toSnapshot(updated) };
+      },
+    );
   }
 
   create(data: Partial<Task>): Task {

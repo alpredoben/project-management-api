@@ -16,7 +16,7 @@ import {
 import { OpenDataSource } from "../../database/data-source";
 import { User } from "../../database/entities/user.entity";
 import { Task } from "../../database/entities/task.entity";
-import { TaskAdditionalAttachment } from "../../database/entities/task_additional_attachments.entity";
+import { TaskAttachments } from "../../database/entities/task_attachments.entity";
 
 const { QUEUE, EXCHANGE, ROUTING_KEY, CHANNEL } = LIST_QUEUE.UPLOAD_FILE;
 
@@ -139,8 +139,8 @@ export class UploadFileSubscriber {
       contentType: data.file_type,
     });
 
-    const attachments = OpenDataSource.getRepository(TaskAdditionalAttachment);
-    const attachmentData: Partial<TaskAdditionalAttachment> = {
+    const attachments = OpenDataSource.getRepository(TaskAttachments);
+    const attachmentData: Partial<TaskAttachments> = {
       task_id: data.task_id,
       file_name: data.file_name,
       file_url: data.object_name,

@@ -245,7 +245,6 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
         "milestone_id" UUID REFERENCES "milestones"("id") ON DELETE SET NULL,
         "task_type_id" UUID REFERENCES "task_types"("id") ON DELETE SET NULL,
         "task_status_id" UUID REFERENCES "task_status"("id") ON DELETE SET NULL,
-        "user_requested_id" UUID REFERENCES "users"("id") ON DELETE SET NULL,
         "task_key" VARCHAR(50) NOT NULL,
         "title" VARCHAR(255) NOT NULL,
         "description" TEXT,
@@ -474,9 +473,6 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
 
     await queryRunner.query(
       `CREATE INDEX "idx_tasks_status_id" ON "tasks"("task_status_id");`,
-    );
-    await queryRunner.query(
-      `CREATE INDEX "idx_tasks_user_requested_id" ON "tasks"("user_requested_id");`,
     );
     await queryRunner.query(
       `CREATE INDEX "idx_tasks_task_key" ON "tasks"("task_key");`,

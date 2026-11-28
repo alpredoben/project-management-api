@@ -5,10 +5,12 @@ import {
   ManyToOne,
   JoinColumn,
   Index,
+  OneToMany,
 } from "typeorm";
 import { AuditBaseEntity } from "./base.entity";
 import { Project } from "./project.entity";
 import { SCHEMA_NAMES } from "../../shared/constants/schemaNames";
+import { Task } from "./task.entity";
 
 @Entity({ name: SCHEMA_NAMES.MILESTONES })
 @Index(["project_id"])
@@ -38,4 +40,7 @@ export class Milestone extends AuditBaseEntity {
 
   @Column({ name: "status", type: "varchar", length: 50, default: "open" })
   status!: string;
+
+  @OneToMany(() => Task, (task) => task.milestone)
+  tasks!: Task[];
 }
