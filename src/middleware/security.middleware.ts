@@ -37,7 +37,12 @@ export const setupSecurityMiddlewares = (app: Application): void => {
     cors({
       origin: config.middleware.cors.origins || '*',
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'Accept-Language'],
+      allowedHeaders: [
+        'Content-Type',
+        'Authorization',
+        'Accept-Language',
+        'Idempotency-Key',
+      ],
       credentials: true,
     })
   );

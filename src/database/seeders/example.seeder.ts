@@ -35,7 +35,7 @@ const workspaceRecord = [
                 "mom_number": "DR001",
                 "mom_date": "2026-11-26",
                 "task_status": "Backlog",
-                "task_type": "feature"
+                "task_type": "Feature"
               },
               {
                 "title": "Registration Feature",
@@ -47,7 +47,7 @@ const workspaceRecord = [
                 "mom_number": "DR001",
                 "mom_date": "2026-11-26",
                 "task_status": "Backlog",
-                "task_type": "feature"
+                "task_type": "Feature"
               },
               {
                 "title": "Forgot Password Feature",
@@ -59,7 +59,7 @@ const workspaceRecord = [
                 "mom_number": "DR001",
                 "mom_date": "2026-11-26",
                 "task_status": "Backlog",
-                "task_type": "feature"
+                "task_type": "Feature"
               },
               {
                 "title": "Reset Password Feature",
@@ -71,7 +71,7 @@ const workspaceRecord = [
                 "mom_number": "DR001",
                 "mom_date": "2026-11-26",
                 "task_status": "Backlog",
-                "task_type": "feature"
+                "task_type": "Feature"
               },
               {
                 "title": "User Profile Feature",
@@ -83,7 +83,7 @@ const workspaceRecord = [
                 "mom_number": "DR001",
                 "mom_date": "2026-11-26",
                 "task_status": "Backlog",
-                "task_type": "feature"
+                "task_type": "Feature"
               }
             ]
 

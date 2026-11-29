@@ -81,20 +81,14 @@
   },
   "RefreshTokenDto": {
     "type": "object",
-    "required": ["access_token"],
+    "required": ["refresh_token"],
     "properties": {
-      "access_token": {
-        "type": "string",
-        "minLength": 1,
-        "description": "Refresh JWT, despite the field name.",
-        "example": "eyJ...refresh-token"
-      },
       "refresh_token": {
         "type": "string",
         "description": "Accepted as an alias for access_token."
       }
     },
-    "example": { "access_token": "eyJ...refresh-token" }
+    "example": { "refresh_token": "eyJ...refresh-token" }
   },
   "AuthPermission": {
     "type": "object",

@@ -53,11 +53,9 @@ export class AuthController {
     ),
   );
 
-  refreshToken = handle(HTTP_STATUS.OK, "Token berhasil diperbarui.", (req) =>
-    service.refreshToken(
-      String(req.body.access_token ?? req.body.refresh_token),
-    ),
-  );
+  refreshToken = handle(HTTP_STATUS.OK, "Token berhasil diperbarui.", (req) => service.refreshToken(
+    String(req.body.refresh_token),
+  ));
 
   logout = handle(HTTP_STATUS.OK, "Logout berhasil.", (req) =>
     service.logout(req.user!.id),

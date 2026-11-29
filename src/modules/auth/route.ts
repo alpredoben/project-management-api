@@ -42,11 +42,6 @@ router.post(
   controller.resetPassword,
 );
 router.post(
-  "/refersh-token",
-  validate(refreshTokenValidation),
-  controller.refreshToken,
-);
-router.post(
   "/refresh-token",
   validate(refreshTokenValidation),
   controller.refreshToken,

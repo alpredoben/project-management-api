@@ -65,18 +65,12 @@ export const resetPasswordValidation: ValidationChain[] = [
 ];
 
 export const refreshTokenValidation: ValidationChain[] = [
-  body("access_token")
+  body("refresh_token")
     .optional()
     .isString()
     .trim()
     .notEmpty()
-    .withMessage("access_token tidak valid."),
-  body("refresh_token").optional().isString().trim().notEmpty(),
-  body("access_token")
-    .custom((value, { req }) =>
-      Boolean(value || (req.body ?? {}).refresh_token),
-    )
-    .withMessage("Token refresh wajib diisi."),
+    .withMessage("refresh_token tidak valid."),
 ];
 
 export const changePasswordValidation = [

@@ -151,6 +151,7 @@ export class AuthService {
     }
 
     const user = await this.repository.findById(payload.id);
+
     if (
       !user ||
       !user.is_active ||

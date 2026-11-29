@@ -105,6 +105,8 @@ dev-local-migrate:
 
 dev-redis-healthcheck:
 	docker inspect --format='{{json .State.Health.Status}}' $(CONTAINER_REDIS_DEV)
+
+dev-fresh-run: dev-down-all dev-up dev-compose-migrate dev-compose seed dev-log-app
 	
 
 clean-images:

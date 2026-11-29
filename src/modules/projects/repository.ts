@@ -144,7 +144,7 @@ export class ProjectRepository {
 
     return this.projects.findOne({
       where: { id, deleted_at: IsNull() },
-      relations: ["workspace", "project_status"],
+      relations: ["workspace", "project_status", "project_type"],
       select: {
         id: true,
         name: true,

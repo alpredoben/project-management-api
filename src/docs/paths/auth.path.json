@@ -136,32 +136,6 @@
       }
     }
   },
-  "/auth/refersh-token": {
-    "post": {
-      "tags": ["Authentication"],
-      "summary": "Refresh tokens",
-      "description": "Supply the refresh JWT in the access_token field. The token is rotated and can only be used once.",
-      "operationId": "refreshAuthTokensTypoCompatibility",
-      "requestBody": {
-        "required": true,
-        "content": {
-          "application/json": {
-            "schema": { "$ref": "#/components/schemas/RefreshTokenDto" }
-          }
-        }
-      },
-      "responses": {
-        "200": {
-         "description": "New access and refresh tokens issued.",
-          "content": {
-            "application/json": {
-              "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
-            }
-          }
-        }
-      }
-    }
-  },
   "/auth/refresh-token": {
     "post": {
       "tags": ["Authentication"],
