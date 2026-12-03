@@ -1,4 +1,76 @@
 {
+  "Task": {
+    "type": "object",
+    "required": [
+      "id",
+      "project_id",
+      "task_key",
+      "title",
+      "priority",
+      "estimated_hours",
+      "version",
+      "created_at",
+      "updated_at"
+    ],
+    "properties": {
+      "id": { "type": "string", "format": "uuid" },
+      "project_id": { "type": "string", "format": "uuid" },
+      "milestone_id": { "type": "string", "format": "uuid", "nullable": true },
+      "task_type_id": { "type": "string", "format": "uuid", "nullable": true },
+      "task_status_id": { "type": "string", "format": "uuid", "nullable": true },
+      "task_key": { "type": "string", "maxLength": 50 },
+      "title": { "type": "string", "maxLength": 255 },
+      "description": { "type": "string", "nullable": true },
+      "priority": {
+        "type": "string",
+        "enum": ["low", "medium", "high", "critical"]
+      },
+      "estimated_hours": { "type": "number", "minimum": 0, "maximum": 999.99 },
+      "start_date": { "type": "string", "format": "date-time", "nullable": true },
+      "end_date": { "type": "string", "format": "date-time", "nullable": true },
+      "mom_number": { "type": "string", "maxLength": 100, "nullable": true },
+      "mom_date": { "type": "string", "format": "date", "nullable": true },
+      "version": { "type": "integer", "minimum": 1 },
+      "project": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "key": { "type": "string" }
+        }
+      },
+      "milestone": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" }
+        }
+      },
+      "task_type": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "description": { "type": "string", "nullable": true }
+        }
+      },
+      "task_status": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "color_code": { "type": "string" },
+          "sequence_order": { "type": "integer" }
+        }
+      },
+      "created_at": { "type": "string", "format": "date-time" },
+      "updated_at": { "type": "string", "format": "date-time" }
+    }
+  },
   "CreateTaskDto": {
     "type": "object",
     "required": ["project_id", "task_status_id", "title"],
@@ -128,6 +200,48 @@
       "success": { "type": "boolean", "example": true },
       "message": { "type": "string" },
       "data": { "$ref": "#/components/schemas/TaskTrackingResult" },
+      "timestamp": { "type": "string", "format": "date-time" }
+    }
+  },
+  "TaskResponse": {
+    "type": "object",
+    "properties": {
+      "success": { "type": "boolean", "example": true },
+      "message": { "type": "string" },
+      "data": { "$ref": "#/components/schemas/Task" },
+      "timestamp": { "type": "string", "format": "date-time" }
+    }
+  },
+  "TaskFileAttachmentDto": {
+    "type": "object",
+    "required": ["file_attachment"],
+    "properties": {
+      "file_attachment": {
+        "type": "string",
+        "format": "binary",
+        "description": "Satu file lampiran. Maksimum 10 MB."
+      },
+      "description": {
+        "type": "string",
+        "maxLength": 1000,
+        "nullable": true
+      }
+    }
+  },
+  "TaskFileAttachmentResult": {
+    "type": "object",
+    "required": ["id", "description"],
+    "properties": {
+      "id": { "type": "string", "format": "uuid" },
+      "description": { "type": "string", "nullable": true }
+    }
+  },
+  "TaskFileAttachmentResponse": {
+    "type": "object",
+    "properties": {
+      "success": { "type": "boolean", "example": true },
+      "message": { "type": "string" },
+      "data": { "$ref": "#/components/schemas/TaskFileAttachmentResult" },
       "timestamp": { "type": "string", "format": "date-time" }
     }
   }

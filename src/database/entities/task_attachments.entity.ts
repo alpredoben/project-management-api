@@ -5,15 +5,15 @@ import {
   ManyToOne,
   JoinColumn,
   Index,
-  UpdateDateColumn,
 } from "typeorm";
 import { Task } from "./task.entity";
 import { User } from "./user.entity";
 import { SCHEMA_NAMES } from "../../shared/constants/schemaNames";
+import { AuditBaseEntity } from "./base.entity";
 
 @Entity({ name: SCHEMA_NAMES.TASK_ATTACHMENTS })
 @Index(["task_id"])
-export class TaskAttachments {
+export class TaskAttachments extends AuditBaseEntity {
   @PrimaryGeneratedColumn("uuid")
   id!: string;
 
@@ -27,7 +27,7 @@ export class TaskAttachments {
   task!: Task;
 
   @Column({ name: "description", type: "text", nullable: true })
-  description!: string;
+  description!: string | null;
 
   @Column({ name: "file_name", type: "varchar", length: 255, nullable: false })
   file_name!: string;
@@ -41,17 +41,10 @@ export class TaskAttachments {
   @Column({ name: "file_type", type: "varchar", length: 100, nullable: true })
   file_type!: string;
 
-  @Column({ name: "uploaded_by_id", type: "uuid", nullable: true })
+  @Column({ name: "uploaded_by", type: "uuid", nullable: true })
   uploaded_by_id!: string;
 
   @ManyToOne(() => User, { onDelete: "SET NULL", nullable: true })
   @JoinColumn({ name: "uploaded_by" })
   uploaded_by!: User;
-
-  @UpdateDateColumn({
-    name: "uploaded_at",
-    type: "timestamp with time zone",
-    default: () => "CURRENT_TIMESTAMP",
-  })
-  uploaded_at!: Date;
 }

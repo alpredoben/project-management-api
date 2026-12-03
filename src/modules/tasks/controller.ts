@@ -73,6 +73,7 @@ export class TaskController {
     service.delete(reqIdParam(req), makeBaseAudit(req, "delete")),
   );
 
+
   changeStatus: RequestHandler = async (req, res, next) => {
     try {
       const { outcome, task } = await service.changeStatus(reqIdParam(req), {

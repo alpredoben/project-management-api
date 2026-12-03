@@ -218,6 +218,25 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
       );
     `);
 
+     await queryRunner.query(`
+      CREATE TABLE "project_attachments" (
+        "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+        "project_id" UUID REFERENCES "projects"("id") ON DELETE CASCADE,
+        "description" TEXT NULL DEFAULT NULL,
+        "file_name" VARCHAR(255) NOT NULL,
+        "file_url" TEXT NOT NULL,
+        "file_size" BIGINT,
+        "file_type" VARCHAR(100),
+        "uploaded_by" UUID REFERENCES "users"("id") ON DELETE SET NULL,
+        "created_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+        "created_by" UUID,
+        "updated_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+        "updated_by" UUID,
+        "deleted_at" TIMESTAMP WITH TIME ZONE,
+        "deleted_by" UUID
+      );
+    `);
+
     await queryRunner.query(`
       CREATE TABLE "milestones" (
         "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -301,10 +320,14 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
     // 5. KOLABORASI, LIKES, COMMENTS, & ATTACHMENTS
     // ==========================================
 
+    
+
+
     await queryRunner.query(`
-      CREATE TABLE "task_additional_attachments" (
+      CREATE TABLE "task_attachments" (
         "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
         "task_id" UUID REFERENCES "tasks"("id") ON DELETE CASCADE,
+        "description" TEXT NULL DEFAULT NULL,
         "file_name" VARCHAR(255) NOT NULL,
         "file_url" TEXT NOT NULL,
         "file_size" BIGINT,
@@ -495,8 +518,13 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
     );
 
     await queryRunner.query(
-      `CREATE INDEX "idx_task_attachments_task_id" ON "task_additional_attachments"("task_id");`,
+      `CREATE INDEX "idx_project_attachments_project_id" ON "project_attachments"("project_id");`,
     );
+
+    await queryRunner.query(
+      `CREATE INDEX "idx_task_attachments_task_id" ON "task_attachments"("task_id");`,
+    );
+    
     await queryRunner.query(
       `CREATE INDEX "idx_task_comments_task_id" ON "task_comments"("task_id");`,
     );
@@ -541,9 +569,7 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
     await queryRunner.query(`DROP TABLE IF EXISTS "comment_likes";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "task_likes";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "task_comments";`);
-    await queryRunner.query(
-      `DROP TABLE IF EXISTS "task_additional_attachments";`,
-    );
+    await queryRunner.query(`DROP TABLE IF EXISTS "task_attachments";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "task_schedulers";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "task_assignees";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "tasks";`);
@@ -554,6 +580,7 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
     await queryRunner.query(`DROP TABLE IF EXISTS "workspaces";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "task_status";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "task_types";`);
+    await queryRunner.query(`DROP TABLE IF EXISTS "project_attachments";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "project_status";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "project_types";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "user_roles";`);

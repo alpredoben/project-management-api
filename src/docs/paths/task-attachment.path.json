@@ -1,0 +1,165 @@
+{
+  "/task-attachments/list": {
+    "get": {
+      "tags": ["Task Attachments"],
+      "summary": "List task attachments",
+      "security": [{ "bearerAuth": [] }],
+      "parameters": [
+        {
+          "name": "page",
+          "in": "query",
+          "default": 1,
+          "schema": { "type": "integer", "minimum": 1 }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "default": 10,
+          "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+        },
+        {
+          "name": "task_id",
+          "in": "query",
+          "description": "Filter lampiran berdasarkan ID task.",
+          "schema": { "type": "string", "format": "uuid" }
+        },
+        { "name": "search", "in": "query", "schema": { "type": "string" } },
+        {
+          "name": "sort_by",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "file_name",
+              "file_size",
+              "description",
+              "created_at",
+              "updated_at"
+            ]
+          }
+        },
+        {
+          "name": "order_by",
+          "in": "query",
+          "schema": { "type": "string", "enum": ["ASC", "DESC"] }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Daftar lampiran task dengan pagination.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/In_PaginationResponse" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/task-attachments/task/{id}/file-attachment": {
+    "post": {
+      "tags": ["Task Attachments"],
+      "summary": "Upload task file attachment",
+      "description": "Mengunggah satu lampiran untuk task. Request harus menggunakan multipart/form-data.",
+      "security": [{ "bearerAuth": [] }],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID task.",
+          "schema": { "type": "string", "format": "uuid" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "multipart/form-data": {
+            "schema": {
+              "$ref": "#/components/schemas/TaskFileAttachmentDto"
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Lampiran berhasil disimpan.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskFileAttachmentResponse"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/task-attachments/task/{taskId}/file-attachment/{attachmentId}": {
+    "get": {
+      "tags": ["Task Attachments"],
+      "summary": "Download task file attachment",
+      "security": [{ "bearerAuth": [] }],
+      "parameters": [
+        {
+          "name": "taskId",
+          "in": "path",
+          "required": true,
+          "description": "ID task.",
+          "schema": { "type": "string", "format": "uuid" }
+        },
+        {
+          "name": "attachmentId",
+          "in": "path",
+          "required": true,
+          "description": "ID lampiran.",
+          "schema": { "type": "string", "format": "uuid" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "File lampiran.",
+          "content": {
+            "application/octet-stream": {
+              "schema": { "type": "string", "format": "binary" }
+            }
+          }
+        },
+        "404": { "description": "Lampiran tidak ditemukan." }
+      }
+    },
+    "delete": {
+      "tags": ["Task Attachments"],
+      "summary": "Delete task file attachment",
+      "security": [{ "bearerAuth": [] }],
+      "parameters": [
+        {
+          "name": "taskId",
+          "in": "path",
+          "required": true,
+          "description": "ID task.",
+          "schema": { "type": "string", "format": "uuid" }
+        },
+        {
+          "name": "attachmentId",
+          "in": "path",
+          "required": true,
+          "description": "ID lampiran.",
+          "schema": { "type": "string", "format": "uuid" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Lampiran berhasil dihapus.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskFileAttachmentResponse"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

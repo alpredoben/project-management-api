@@ -7,7 +7,6 @@ import {
   taskCreateValidation,
   taskIdValidation,
   taskListValidation,
-  taskTrackingValidation,
   taskUpdateValidation,
 } from "./validate";
 
@@ -44,6 +43,7 @@ router.put(
   validate([...taskIdValidation, ...taskChangeStatusValidation]),
   controller.changeStatus,
 );
+
 router.delete(
   "/delete/:id",
   authMiddleware,

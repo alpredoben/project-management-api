@@ -5,6 +5,8 @@ import { Workspace } from './workspace.entity';
 import { ProjectType } from './project_type.entity';
 import { ProjectStatus } from './project_status.entity';
 import { Milestone } from './milestone.entity';
+import { ProjectAttachments } from './project_attachments.entity';
+import { TaskAttachments } from './task_attachments.entity';
 
 @Entity({name: SCHEMA_NAMES.PROJECTS})
 @Index(['workspace_id'])
@@ -52,4 +54,8 @@ export class Project extends AuditBaseEntity {
 
   @OneToMany(() => Milestone, (milestone) => milestone.project)
   milestones!: Milestone[];
+
+  @OneToMany(() => ProjectAttachments, (item) => item.project)
+  project_attachments!: ProjectAttachments[];
+
 }

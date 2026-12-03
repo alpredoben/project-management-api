@@ -15,6 +15,8 @@ import userRoute from "../modules/user/route";
 import positionRoute from "../modules/positions/route";
 import documentPreviewRoute from "../modules/document-preview/route";
 import taskRouter from "../modules/tasks/route"
+import taskAttachmentsRoute from "../modules/task-attachments/route"
+import projectAttachmentsRoute from "../modules/project-attachments/route"
 
 const router = Router();
 
@@ -36,5 +38,7 @@ router.use("/user", userRoute);
 router.use("/position", positionRoute);
 router.use("/document-preview", documentPreviewRoute);
 router.use("/tasks", taskRouter)
+router.use("/task-attachments", taskAttachmentsRoute);
+router.use("/project-attachments", projectAttachmentsRoute);
 
 export default router;

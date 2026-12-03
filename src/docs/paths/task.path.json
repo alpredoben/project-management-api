@@ -111,8 +111,7 @@
               "schema": { "$ref": "#/components/schemas/TaskTrackingResponse" }
             }
           }
-        },
-        "404": { "description": "Project or task status not found." }
+        }
       }
     }
   },
@@ -134,11 +133,10 @@
           "description": "Task found.",
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
+              "schema": { "$ref": "#/components/schemas/TaskResponse" }
             }
           }
-        },
-        "404": { "description": "Task not found." }
+        }
       }
     }
   },
@@ -160,13 +158,9 @@
           "description": "Task created.",
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
+              "schema": { "$ref": "#/components/schemas/TaskResponse" }
             }
           }
-        },
-        "400": { "description": "Invalid task data (task_status_id kosong/null, milestone bukan milik project) or title already exists in the project." },
-        "404": {
-          "description": "Project, milestone, task type, task status, or requester not found."
         }
       }
     }
@@ -197,13 +191,9 @@
           "description": "Task updated.",
           "content": {
             "application/json": {
-              "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
+              "schema": { "$ref": "#/components/schemas/TaskResponse" }
             }
           }
-        },
-        "400": { "description": "Invalid task data (milestone bukan milik project) or title already exists in the project." },
-        "404": {
-          "description": "Task or referenced project, milestone, type, status, or requester not found."
         }
       }
     }
@@ -267,28 +257,6 @@
               }
             }
           }
-        },
-        "400": {
-          "description": "Body atau header tidak valid (task_status_id/expected_version/Idempotency-Key)."
-        },
-        "401": {
-          "description": "Token tidak ada atau tidak valid."
-        },
-        "404": {
-          "description": "Task tidak ditemukan."
-        },
-        "409": {
-          "description": "Versi basi: task sudah diubah oleh request lain. Response berisi snapshot terbaru agar klien bisa sinkron.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ChangeTaskStatusConflictResponse"
-              }
-            }
-          }
-        },
-        "422": {
-          "description": "task_status_id tidak valid (tidak ada atau sudah dihapus)."
         }
       }
     }
@@ -314,8 +282,7 @@
               "schema": { "$ref": "#/components/schemas/In_SuccessResponse" }
             }
           }
-        },
-        "404": { "description": "Task not found." }
+        }
       }
     }
   }

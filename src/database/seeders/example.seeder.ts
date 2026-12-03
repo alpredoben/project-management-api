@@ -1,5 +1,5 @@
 
-import { EntityManager, IsNull, Repository } from "typeorm";
+import { EntityManager, ILike, IsNull, Repository } from "typeorm";
 import { Position } from "../entities/position.entity";
 import { Workspace } from "../entities/workspace.entity";
 import { Milestone } from "../entities/milestone.entity";
@@ -9,6 +9,8 @@ import { User } from "../entities/user.entity";
 import { TaskType } from "../entities/task_type.entity";
 import { TaskStatus } from "../entities/task_status.entity";
 import { createSlug, generateKeyCode } from "../../shared/utils/helper";
+import { ProjectType } from "../entities/project_type.entity";
+import { ProjectStatus } from "../entities/project_status.entity";
 
 const workspaceRecord = [
   {
@@ -17,6 +19,8 @@ const workspaceRecord = [
       {
         "name": "Project Management Teams IT",
         "description": "Web application for manage, monitoring and handling project application as digital documentation timeline progress",
+        "project_type": "Company",
+        "project_status": "Planned",
         "start_date": "2026-11-26",
         "end_date": "2027-03-26",
         "milestones": [
@@ -116,6 +120,8 @@ export class ExampleSeeder {
       where: {name: payload.name, deleted_at: IsNull(), workspace_id: id}
     });
 
+    
+
     if(!find) {
       return await repo.save(repo.create(payload));
     }
@@ -196,12 +202,28 @@ export class ExampleSeeder {
       for (let i = 0; i < data.length; i++) {
         const element = data[i];
 
+        const findType = await manager.getRepository(ProjectType).findOne({
+          where: {
+            deleted_at: IsNull(),
+            name: element['project_type']
+          }
+        });
+
+        const findStatus = await manager.getRepository(ProjectStatus).findOne({
+          where: {
+            deleted_at: IsNull(),
+            name: element['project_status']
+          }
+        });
+
         const result = await this.makeProject(
           repo, 
           {
             name: element['name'],
             key: generateKeyCode(),
             workspace_id: id,
+            project_type_id: findType?.id ?? null,
+            project_status_id: findStatus?.id ?? null,
             description: element['description'],
             start_date: element['start_date'],
             end_date: element['end_date'],

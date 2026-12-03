@@ -3,6 +3,11 @@ import { EntityManager, ILike } from "typeorm";
 import { ProjectType } from "../entities/project_type.entity";
 
 const rowsData = [
+   {
+    name: "Company",
+    description:
+      "Company projects for operational needs or company development",
+  },
   {
     name: "Internal",
     description:

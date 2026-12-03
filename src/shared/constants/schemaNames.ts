@@ -9,6 +9,7 @@ export const SCHEMA_NAMES = {
   PROJECT_STATUS: "project_status",
   PROJECT_TYPES: "project_types",
   PROJECT_MEMBERS:'project_members',
+  PROJECT_ATTACHMENTS: 'project_attachments',
 
   // Task
   TASKS: "tasks",
