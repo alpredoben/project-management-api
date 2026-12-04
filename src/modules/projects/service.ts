@@ -6,19 +6,27 @@ import i18next from "i18next";
 import { projectStatusService } from "../project-status/service";
 import { projectTypeService } from "../project-types/service";
 import { workspaceService } from "../workspaces/service";
-import { ProjectListQuery, ProjectMilestoneListQuery } from "./dto";
+import { ProjectListQuery, ProjectMilestoneListQuery, ProjectTaskListQuery } from "./dto";
 import { ProjectRepository } from "./repository";
 import { Milestone } from "../../database/entities/milestone.entity";
+import { TaskRepository } from "../tasks/repository";
 
 export class ProjectService {
   private readonly repository: ProjectRepository;
+  private readonly  repoTask: TaskRepository;
 
   constructor() {
     this.repository = new ProjectRepository();
+    this.repoTask = new TaskRepository();
   }
 
   fetchPagination(query: ProjectListQuery) {
     return this.repository.fetchPagination(query);
+  }
+
+  fetchTasksMilestonesPagination(query: ProjectTaskListQuery) {
+    console.log('Query', query)
+    return this.repoTask.fetchTasksMilestonesPagination(query);
   }
 
   async findById(id: string, complex: boolean = true): Promise<Project> {

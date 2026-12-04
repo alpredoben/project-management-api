@@ -30,6 +30,13 @@ const rowsData = [
     sequence_order: 4,
   },
   {
+    name: "Outstanding",
+    color_code: "#FEF3C7",
+    description:
+      "Something that is either unsettled/unpaid (in business and finance) or exceptionally good (in everyday use)..",
+    sequence_order: 4,
+  },
+  {
     name: "Completed",
     color_code: "#10B981",
     description: "The project has been completed and has met all deliverables.",

@@ -12,6 +12,10 @@ import {
   TaskListQuery,
   TaskStatusSnapshot,
 } from "./dto";
+import {
+  PROJECT_TASK_FILTER_FIELDS,
+  ProjectTaskListQuery,
+} from "../projects/dto";
 
 type ChangeStatusRepoResult = {
   outcome: TaskChangeStatusOutcome | "not_found";
@@ -109,14 +113,88 @@ export class TaskRepository {
     return toPaginationResult(data, query.page, query.limit, totalItems);
   }
 
+  async fetchTasksMilestonesPagination(
+    query: ProjectTaskListQuery,
+  ): Promise<{ data: Record<string, any>[]; meta: In_API_AttributMeta }> {
+    const SORT_COLUMNS: Record<string, string> = {
+      task_name: "task.title",
+      milestone_name: "milestone.title",
+      type_name: "taskType.name",
+      status_name: "taskStatus.name",
+    };
+
+    const FILTER_COLUMNS_CONDITION: Record<
+      (typeof PROJECT_TASK_FILTER_FIELDS)[number],
+      string
+    > = {
+      project_id: "task.project_id",
+      milestone_id: "task.milestone_id",
+      task_type_id: "task.task_type_id",
+      task_status_id: "task.task_status_id",
+    };
+
+    const queryBuilder = this.tasks
+      .createQueryBuilder("task")
+      .leftJoin("task.milestone", "milestone")
+      .leftJoin("task.task_type", "taskType")
+      .leftJoin("task.task_status", "taskStatus")
+      .where("task.deleted_at IS NULL");
+
+    if (query.search && query.search !== "") {
+      queryBuilder.andWhere(
+        `(LOWER(task.title) LIKE LOWER(:search)
+        OR LOWER(milestone.title) LIKE LOWER(:search)
+        OR LOWER(taskType.name) LIKE LOWER(:search)
+        OR LOWER(taskStatus.name) LIKE LOWER(:search))`,
+        { search: `%${query.search}%` },
+      );
+    }
+
+    for (const field of PROJECT_TASK_FILTER_FIELDS) {
+      const value = query[field];
+      if (value && value !== "") {
+        queryBuilder.andWhere(
+          `${FILTER_COLUMNS_CONDITION[field]} = :${field}`,
+          {
+            [field]: value,
+          },
+        );
+      }
+    }
+
+    // Hitung total sebelum select/limit diterapkan
+    const totalItems = await queryBuilder.clone().getCount();
+
+    const data = await queryBuilder
+      .select("task.id", "id")
+      .addSelect("task.title", "task_name")
+      .addSelect("milestone.id", "milestone_id")
+      .addSelect("milestone.title", "milestone_name")
+      .addSelect("taskType.name", "type_name")
+      .addSelect("taskStatus.name", "status_name")
+      .addSelect("taskStatus.color_code", "color_code")
+      .orderBy(SORT_COLUMNS[query.sortBy] ?? "task.title", query.orderBy)
+      .addOrderBy("task.id", "ASC") // urutan stabil untuk paginasi
+      .offset((query.page - 1) * query.limit)
+      .limit(query.limit)
+      .getRawMany();
+
+    return toPaginationResult(data, query.page, query.limit, totalItems);
+  }
+
   /**
    * Daftar task milik satu proyek (opsional: satu status) beserta jumlahnya.
    * Tanpa paginasi, diurutkan berdasarkan urutan status lalu terbaru.
    */
   async fetchTracking(projectId: string): Promise<Partial<Task>[]> {
     const result = this.tasks.find({
-      where: {project_id: projectId, deleted_at: IsNull()},
-      relations: ["task_status", "task_type", "task_assigners", "task_assigners.user"],
+      where: { project_id: projectId, deleted_at: IsNull() },
+      relations: [
+        "task_status",
+        "task_type",
+        "task_assigners",
+        "task_assigners.user",
+      ],
       select: {
         id: true,
         title: true,
@@ -128,13 +206,13 @@ export class TaskRepository {
           user: {
             id: true,
             name: true,
-            avatar_url: true  
-          }
+            avatar_url: true,
+          },
         },
         task_status: {
           id: true,
           name: true,
-          color_code: true
+          color_code: true,
         },
         task_type: {
           id: true,
@@ -144,15 +222,15 @@ export class TaskRepository {
         updated_at: true,
         estimated_hours: true,
         version: true,
-      }
+      },
     });
-    return result
+    return result;
   }
 
   findById(id: string, complex: boolean = true): Promise<Task | null> {
     if (!complex) {
-      return this.tasks.findOne({ 
-        where: { id, deleted_at: IsNull() } ,
+      return this.tasks.findOne({
+        where: { id, deleted_at: IsNull() },
         select: {
           id: true,
           project_id: true,
@@ -171,7 +249,7 @@ export class TaskRepository {
           version: true,
           created_at: true,
           updated_at: true,
-        }
+        },
       });
     }
 

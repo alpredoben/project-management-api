@@ -22,6 +22,13 @@ router.get(
   validate(projectListValidation),
   controller.fetchPagination,
 );
+
+router.get(
+  "/tasks-milestones",
+  authMiddleware,
+  controller.fetchTasksMilestonesPagination,
+);
+
 router.get(
   "/find/:id",
   authMiddleware,

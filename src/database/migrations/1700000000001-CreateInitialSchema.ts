@@ -218,6 +218,29 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
       );
     `);
 
+    await queryRunner.query(`
+      CREATE TABLE "project_members" (
+        "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+        "project_id" UUID REFERENCES "projects"("id") ON DELETE CASCADE,
+        "user_id" UUID REFERENCES "users"("id") ON DELETE CASCADE,
+        "person_in_charge" BOOLEAN DEFAULT FALSE,
+        "created_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+        "created_by" UUID,
+        "updated_at" TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+        "updated_by" UUID,
+        "deleted_at" TIMESTAMP WITH TIME ZONE,
+        "deleted_by" UUID
+      );
+    `);
+
+    await queryRunner.query(
+      `CREATE INDEX "idx_project_members_user_id" ON "project_members"("user_id");`,
+    );
+
+    await queryRunner.query(
+      `CREATE INDEX "idx_project_members_project_id" ON "project_members"("project_id");`,
+    );
+
      await queryRunner.query(`
       CREATE TABLE "project_attachments" (
         "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
@@ -574,6 +597,9 @@ export class CreateInitialSchema1700000000000 implements MigrationInterface {
     await queryRunner.query(`DROP TABLE IF EXISTS "task_assignees";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "tasks";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "milestones";`);
+
+     await queryRunner.query(`DROP TABLE IF EXISTS "project_members";`);
+
     await queryRunner.query(`DROP TABLE IF EXISTS "projects";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "workspace_members";`);
     await queryRunner.query(`DROP TABLE IF EXISTS "positions";`);

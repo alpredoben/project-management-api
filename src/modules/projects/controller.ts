@@ -17,11 +17,16 @@ import {
   PROJECT_FILTER_FIELDS,
   PROJECT_MILESTONE_SORT_FIELDS,
   PROJECT_SORT_FIELDS,
+  PROJECT_TASK_FILTER_FIELDS,
+  PROJECT_TASK_SORT_FIELDS,
   ProjectFilterField,
   ProjectSortField,
+  ProjectTaskFilterField,
+  ProjectTaskSortField,
 } from "./dto";
 import { projectService as service } from "./service";
 import { taskService } from '../tasks/service'
+import { TASK_UUID_FILTER_FIELDS } from "../tasks/dto";
 
 export class ProjectController {
   fetchPagination = handleList<ProjectSortField, ProjectFilterField>(
@@ -32,6 +37,16 @@ export class ProjectController {
     "DESC",
     PROJECT_FILTER_FIELDS,
   );
+
+  fetchTasksMilestonesPagination = handleList<ProjectTaskSortField, ProjectTaskFilterField>(
+    "project task & milestone",
+    PROJECT_TASK_SORT_FIELDS,
+    "task_name",
+    (query) => service.fetchTasksMilestonesPagination(query),
+    "DESC",
+    PROJECT_TASK_FILTER_FIELDS,
+  );
+
 
   findById = handle(HTTP_STATUS.OK, "retrieved", "proyek", (req) =>
     service.findById(reqIdParam(req)),

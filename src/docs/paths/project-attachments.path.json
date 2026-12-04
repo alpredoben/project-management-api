@@ -1,0 +1,165 @@
+{
+  "/project-attachments/list": {
+    "get": {
+      "tags": ["Project Attachments"],
+      "summary": "List project attachments",
+      "security": [{ "bearerAuth": [] }],
+      "parameters": [
+        {
+          "name": "page",
+          "in": "query",
+          "default": 1,
+          "schema": { "type": "integer", "minimum": 1 }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "default": 10,
+          "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+        },
+        {
+          "name": "project_id",
+          "in": "query",
+          "description": "Filter file with project ID.",
+          "schema": { "type": "string", "format": "uuid" }
+        },
+        { "name": "search", "in": "query", "schema": { "type": "string" } },
+        {
+          "name": "sort_by",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "file_name",
+              "file_size",
+              "description",
+              "created_at",
+              "updated_at"
+            ]
+          }
+        },
+        {
+          "name": "order_by",
+          "in": "query",
+          "schema": { "type": "string", "enum": ["ASC", "DESC"] }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Daftar lampiran project dengan pagination.",
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/In_PaginationResponse" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/project-attachments/project/{id}/file-attachment": {
+    "post": {
+      "tags": ["Project Attachments"],
+      "summary": "Upload project file attachment",
+      "description": "Mengunggah satu lampiran untuk project. Request harus menggunakan multipart/form-data.",
+      "security": [{ "bearerAuth": [] }],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "ID project.",
+          "schema": { "type": "string", "format": "uuid" }
+        }
+      ],
+      "requestBody": {
+        "required": true,
+        "content": {
+          "multipart/form-data": {
+            "schema": {
+              "$ref": "#/components/schemas/ProjectFileAttachmentDto"
+            }
+          }
+        }
+      },
+      "responses": {
+        "201": {
+          "description": "Lampiran berhasil disimpan.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectFileAttachmentResponse"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "/project-attachments/project/{projectId}/file-attachment/{attachmentId}": {
+    "get": {
+      "tags": ["Project Attachments"],
+      "summary": "Download project file attachment",
+      "security": [{ "bearerAuth": [] }],
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "description": "ID project.",
+          "schema": { "type": "string", "format": "uuid" }
+        },
+        {
+          "name": "attachmentId",
+          "in": "path",
+          "required": true,
+          "description": "ID lampiran.",
+          "schema": { "type": "string", "format": "uuid" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "File lampiran.",
+          "content": {
+            "application/octet-stream": {
+              "schema": { "type": "string", "format": "binary" }
+            }
+          }
+        },
+        "404": { "description": "Lampiran tidak ditemukan." }
+      }
+    },
+    "delete": {
+      "tags": ["Project Attachments"],
+      "summary": "Delete project file attachment",
+      "security": [{ "bearerAuth": [] }],
+      "parameters": [
+        {
+          "name": "projectId",
+          "in": "path",
+          "required": true,
+          "description": "ID  project.",
+          "schema": { "type": "string", "format": "uuid" }
+        },
+        {
+          "name": "attachmentId",
+          "in": "path",
+          "required": true,
+          "description": "ID lampiran.",
+          "schema": { "type": "string", "format": "uuid" }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Lampiran berhasil dihapus.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectFileAttachmentResponse"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
