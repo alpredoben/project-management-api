@@ -1,50 +1,50 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  Index,
-} from "typeorm";
-import { Task } from "./task.entity";
-import { User } from "./user.entity";
-import { SCHEMA_NAMES } from "../../shared/constants/schemaNames";
-import { AuditBaseEntity } from "./base.entity";
+    Entity,
+    PrimaryGeneratedColumn,
+    Column,
+    ManyToOne,
+    JoinColumn,
+    Index,
+    Relation,
+} from 'typeorm';
+import { Task } from './task.entity';
+import { User } from './user.entity';
+import { SCHEMA_NAMES } from '../../shared/constants/schemaNames';
+import { AuditBaseEntity } from './base.entity';
 
 @Entity({ name: SCHEMA_NAMES.TASK_ATTACHMENTS })
-@Index(["task_id"])
-export class TaskAttachments extends AuditBaseEntity {
-  @PrimaryGeneratedColumn("uuid")
-  id!: string;
+export class TaskAttachment extends AuditBaseEntity {
+    @PrimaryGeneratedColumn('uuid')
+    id!: string;
 
-  @Column({ name: "task_id", type: "uuid" })
-  task_id!: string;
+    @Index('idx_task_attachments_task_id')
+    @Column({ name: 'task_id', type: 'uuid', nullable: true })
+    task_id!: string | null;
 
-  @ManyToOne(() => Task, (item) => item.task_attachments, {
-    onDelete: "CASCADE",
-  })
-  @JoinColumn({ name: "task_id" })
-  task!: Task;
+    @Column({ type: 'text', nullable: true })
+    description!: string | null;
 
-  @Column({ name: "description", type: "text", nullable: true })
-  description!: string | null;
+    @Column({ type: 'varchar', length: 255 })
+    file_name!: string;
 
-  @Column({ name: "file_name", type: "varchar", length: 255, nullable: false })
-  file_name!: string;
+    @Column({ type: 'text' })
+    file_url!: string;
 
-  @Column({ name: "file_url", type: "text", nullable: false })
-  file_url!: string;
+    // BIGINT dikembalikan driver pg sebagai string
+    @Column({ type: 'bigint', nullable: true, default: null })
+    file_size!: number | null;
 
-  @Column({ name: "file_size", type: "bigint", nullable: true })
-  file_size!: number;
+    @Column({ type: 'varchar', length: 100, nullable: true })
+    file_type!: string | null;
 
-  @Column({ name: "file_type", type: "varchar", length: 100, nullable: true })
-  file_type!: string;
+    @Column({ name: 'uploaded_by', type: 'uuid', nullable: true })
+    uploaded_by!: string | null;
 
-  @Column({ name: "uploaded_by", type: "uuid", nullable: true })
-  uploaded_by_id!: string;
+    @ManyToOne(() => Task, (t) => t.attachments, { nullable: true, onDelete: 'CASCADE' })
+    @JoinColumn({ name: 'task_id' })
+    task!: Relation<Task> | null;
 
-  @ManyToOne(() => User, { onDelete: "SET NULL", nullable: true })
-  @JoinColumn({ name: "uploaded_by" })
-  uploaded_by!: User;
+    @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
+    @JoinColumn({ name: 'uploaded_by' })
+    uploader!: Relation<User> | null;
 }

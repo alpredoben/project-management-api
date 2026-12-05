@@ -12,6 +12,7 @@
     "tailwind:watch": "tailwindcss -i ./src/styles/input.css -o ./public/css/style.css --watch",
     "lint": "eslint . --ext .ts",
     "lint:fix": "eslint . --ext .ts --fix",
+    "format": "prettier --write .",
     "typeorm": "tsx ./node_modules/typeorm/cli.js",
     "migration:create": "node scripts/migration.js create",
     "migration:generate": "node scripts/migration.js generate",
@@ -66,6 +67,7 @@
     "winston-transport": "^4.9.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/bcrypt": "^6.0.0",
     "@types/compression": "^1.8.1",
     "@types/cors": "^2.8.19",
@@ -80,9 +82,13 @@
     "@types/pdfkit": "^0.17.6",
     "@types/swagger-ui-express": "^4.1.8",
     "concurrently": "^10.0.5",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "prettier": "^3.10.2",
     "tailwindcss": "^3.4.19",
     "tsx": "^4.23.12",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "typescript-eslint": "^8.74.0"
   },
   "allowScripts": {
     "@scarf/scarf@1.4.0": true,

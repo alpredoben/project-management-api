@@ -1,112 +1,111 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  OneToMany,
-  Index,
-  VersionColumn,
-} from "typeorm";
-import { AuditBaseEntity } from "./base.entity";
-import { SCHEMA_NAMES } from "../../shared/constants/schemaNames";
-import { Project } from "./project.entity";
-import { Milestone } from "./milestone.entity";
-import { TaskType } from "./task_type.entity";
-import { TaskStatus } from "./task_status.entity";
-import { TaskAssignee } from "./task_assignees.entity";
-import { TaskAttachments } from "./task_attachments.entity";
+    Entity,
+    PrimaryGeneratedColumn,
+    Column,
+    ManyToOne,
+    JoinColumn,
+    OneToMany,
+    Index,
+    VersionColumn,
+    Relation,
+} from 'typeorm';
+import { AuditBaseEntity } from './base.entity';
+import { SCHEMA_NAMES } from '../../shared/constants/schemaNames';
+import { Project } from './project.entity';
+import { Milestone } from './milestone.entity';
+import { TaskType } from './task_type.entity';
+import { TaskStatus } from './task_status.entity';
+import { TaskAssignee } from './task_assignees.entity';
+import { TaskAttachment } from './task_attachments.entity';
+import { TaskScheduler } from './task_schedulers.entity';
+import { TaskComment } from './task_comments.entity';
+import { TaskLike } from './task_likes.entity';
+import { TaskStatusHistory } from './task_status_history.entity';
 
 @Entity({ name: SCHEMA_NAMES.TASKS })
-@Index(["project_id"])
-@Index(["milestone_id"])
-@Index(["task_status_id"])
-@Index(["task_key"])
-@Index("idx_tasks_project_status", ["project_id", "task_status_id"])
+@Index('idx_tasks_project_status', ['project_id', 'task_status_id'])
 export class Task extends AuditBaseEntity {
-  @PrimaryGeneratedColumn("uuid")
-  id!: string;
+    @PrimaryGeneratedColumn('uuid')
+    id!: string;
 
-  @Column({ name: "project_id", type: "uuid" })
-  project_id!: string;
+    @Column({ name: 'project_id', type: 'uuid' })
+    project_id!: string;
 
-  @ManyToOne(() => Project, { onDelete: "CASCADE" })
-  @JoinColumn({ name: "project_id" })
-  project!: Project;
+    @Index('idx_tasks_milestone_id')
+    @Column({ name: 'milestone_id', type: 'uuid', nullable: true })
+    milestone_id!: string | null;
 
-  @Column({ name: "milestone_id", type: "uuid", nullable: true })
-  milestone_id!: string;
+    @Column({ name: 'task_type_id', type: 'uuid', nullable: true })
+    task_type_id!: string | null;
 
-  @ManyToOne(() => Milestone, { onDelete: "SET NULL", nullable: true })
-  @JoinColumn({ name: "milestone_id" })
-  milestone!: Milestone;
+    @Index('idx_tasks_status_id')
+    @Column({ name: 'task_status_id', type: 'uuid', nullable: true })
+    task_status_id!: string | null;
 
-  @Column({ name: "task_type_id", type: "uuid", nullable: true })
-  task_type_id!: string;
+    @Index('idx_tasks_task_key')
+    @Column({ type: 'varchar', length: 50 })
+    task_key!: string;
 
-  @ManyToOne(() => TaskType, { onDelete: "SET NULL", nullable: true })
-  @JoinColumn({ name: "task_type_id" })
-  task_type!: TaskType;
+    @Column({ type: 'varchar', length: 255 })
+    title!: string;
 
-  @Column({ name: "task_status_id", type: "uuid", nullable: true })
-  task_status_id!: string;
+    @Column({ type: 'text', nullable: true })
+    description!: string | null;
 
-  @ManyToOne(() => TaskStatus, { onDelete: "SET NULL", nullable: true })
-  @JoinColumn({ name: "task_status_id" })
-  task_status!: TaskStatus;
+    @Column({ type: 'varchar', length: 50, default: 'medium', nullable: true })
+    priority!: string | null;
 
-  @Column({ name: "task_key", type: "varchar", length: 50, nullable: false })
-  task_key!: string;
+    // NUMERIC dikembalikan driver pg sebagai string
+    @Column({ type: 'numeric', precision: 5, scale: 2, default: 0, nullable: true })
+    estimated_hours!: string | null;
 
-  @Column({ type: "varchar", length: 255, nullable: false })
-  title!: string;
+    @Column({ type: 'timestamp with time zone', nullable: true })
+    start_date!: Date | null;
 
-  @Column({ type: "text", nullable: true })
-  description!: string;
+    @Column({ type: 'timestamp with time zone', nullable: true })
+    end_date!: Date | null;
 
-  @Column({ type: "varchar", length: 50, default: "medium" })
-  priority!: string;
+    @Column({ type: 'varchar', length: 100, nullable: true })
+    mom_number!: string | null;
 
-  @Column({
-    name: "estimated_hours",
-    type: "numeric",
-    precision: 5,
-    scale: 2,
-    default: 0.0,
-  })
-  estimated_hours!: number;
+    @Column({ type: 'date', nullable: true })
+    mom_date!: string | null;
 
-  @Column({
-    name: "start_date",
-    type: "timestamp with time zone",
-    nullable: true,
-  })
-  start_date!: Date;
+    // Optimistic locking: otomatis naik tiap save(); update dengan versi usang akan gagal dicek di service
+    @VersionColumn({ name: 'version', type: 'int', default: 1 })
+    version!: number;
 
-  @Column({
-    name: "end_date",
-    type: "timestamp with time zone",
-    nullable: true,
-  })
-  end_date!: Date;
+    @ManyToOne(() => Project, (p) => p.tasks, { onDelete: 'CASCADE' })
+    @JoinColumn({ name: 'project_id' })
+    project!: Relation<Project>;
 
-  @Column({ name: "mom_number", type: "varchar", length: 100, nullable: true })
-  mom_number!: string;
+    @ManyToOne(() => Milestone, (m) => m.tasks, { nullable: true, onDelete: 'SET NULL' })
+    @JoinColumn({ name: 'milestone_id' })
+    milestone!: Relation<Milestone> | null;
 
-  @Column({ name: "mom_date", type: "date", nullable: true })
-  mom_date!: string;
+    @ManyToOne(() => TaskType, (t) => t.tasks, { nullable: true, onDelete: 'SET NULL' })
+    @JoinColumn({ name: 'task_type_id' })
+    task_type!: Relation<TaskType> | null;
 
-  /** Dipakai untuk optimistic concurrency; otomatis +1 setiap save(). */
-  @VersionColumn({ type: "int", default: 1 })
-  version!: number;
+    @ManyToOne(() => TaskStatus, (s) => s.tasks, { nullable: true, onDelete: 'SET NULL' })
+    @JoinColumn({ name: 'task_status_id' })
+    task_status!: Relation<TaskStatus> | null;
 
-  @OneToMany(() => TaskAssignee, (item) => item.task)
-  task_assigners!: TaskAssignee[];
+    @OneToMany(() => TaskAssignee, (a) => a.task)
+    task_assigners!: Relation<TaskAssignee>[];
 
+    @OneToMany(() => TaskScheduler, (s) => s.task)
+    schedulers!: Relation<TaskScheduler>[];
 
-  @OneToMany(() => TaskAttachments, (item) => item.task)
-  task_attachments!: TaskAttachments[];
+    @OneToMany(() => TaskAttachment, (a) => a.task)
+    attachments!: Relation<TaskAttachment>[];
 
-  
+    @OneToMany(() => TaskComment, (c) => c.task)
+    comments!: Relation<TaskComment>[];
 
+    @OneToMany(() => TaskLike, (l) => l.task)
+    likes!: Relation<TaskLike>[];
+
+    @OneToMany(() => TaskStatusHistory, (h) => h.task)
+    status_histories!: Relation<TaskStatusHistory>[];
 }

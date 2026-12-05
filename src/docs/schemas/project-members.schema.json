@@ -1,0 +1,196 @@
+{
+  "CreateProjectMemberDto": {
+    "type": "object",
+    "required": ["project_id", "user_id"],
+    "properties": {
+      "project_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "Project the user will join."
+      },
+      "user_id": {
+        "type": "string",
+        "format": "uuid",
+        "description": "User to add to the project."
+      },
+      "person_in_charge": {
+        "type": "boolean",
+        "default": false
+      }
+    }
+  },
+  "UpdateProjectMemberDto": {
+    "type": "object",
+    "description": "Provide at least one of project_id or user_id.",
+    "anyOf": [
+      { "required": ["project_id"] },
+      { "required": ["user_id"] }
+    ],
+    "properties": {
+      "project_id": { "type": "string", "format": "uuid" },
+      "user_id": { "type": "string", "format": "uuid" }
+    }
+  },
+  "SetProjectMemberPicDto": {
+    "type": "object",
+    "required": ["data_pic"],
+    "properties": {
+      "data_pic": {
+        "type": "object",
+        "required": ["membersIds"],
+        "properties": {
+          "membersIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "format": "uuid" },
+            "description": "User IDs of current members to mark as person in charge."
+          }
+        }
+      }
+    }
+  },
+  "In_ProjectMember": {
+    "type": "object",
+    "required": ["id", "project_id", "user_id", "person_in_charge"],
+    "properties": {
+      "id": { "type": "string", "format": "uuid" },
+      "project_id": { "type": "string", "format": "uuid" },
+      "user_id": { "type": "string", "format": "uuid" },
+      "role_id": { "type": "string", "format": "uuid", "nullable": true },
+      "person_in_charge": { "type": "boolean", "nullable": true },
+      "created_at": { "type": "string", "format": "date-time" },
+      "created_by": { "type": "string", "format": "uuid", "nullable": true },
+      "updated_at": { "type": "string", "format": "date-time" },
+      "updated_by": { "type": "string", "format": "uuid", "nullable": true },
+      "deleted_at": { "type": "string", "format": "date-time", "nullable": true },
+      "deleted_by": { "type": "string", "format": "uuid", "nullable": true }
+    }
+  },
+  "In_ProjectMemberListItem": {
+    "allOf": [
+      { "$ref": "#/components/schemas/In_ProjectMember" },
+      {
+        "type": "object",
+        "properties": {
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "format": "uuid" },
+              "name": { "type": "string" },
+              "logo_url": { "type": "string", "nullable": true }
+            }
+          },
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "format": "uuid" },
+              "name": { "type": "string" }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "In_ProjectMemberDetail": {
+    "type": "object",
+    "required": ["id", "person_in_charge"],
+    "properties": {
+      "id": { "type": "string", "format": "uuid" },
+      "person_in_charge": { "type": "boolean", "nullable": true },
+      "created_at": { "type": "string", "format": "date-time" },
+      "updated_at": { "type": "string", "format": "date-time" },
+      "project": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" }
+        }
+      },
+      "user": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "nip": { "type": "string", "nullable": true },
+          "email": { "type": "string", "format": "email" }
+        }
+      }
+    }
+  },
+  "In_ProjectMemberDetailResponse": {
+    "type": "object",
+    "required": ["success", "message", "data", "timestamp"],
+    "properties": {
+      "success": { "type": "boolean", "example": true },
+      "message": { "type": "string" },
+      "data": { "$ref": "#/components/schemas/In_ProjectMemberDetail" },
+      "timestamp": { "type": "string", "format": "date-time" }
+    }
+  },
+  "In_ProjectMemberResponse": {
+    "type": "object",
+    "required": ["success", "message", "data", "timestamp"],
+    "properties": {
+      "success": { "type": "boolean", "example": true },
+      "message": { "type": "string" },
+      "data": { "$ref": "#/components/schemas/In_ProjectMember" },
+      "timestamp": { "type": "string", "format": "date-time" }
+    }
+  },
+  "In_ProjectMemberPaginationResponse": {
+    "type": "object",
+    "required": ["success", "message", "data", "meta", "timestamp"],
+    "properties": {
+      "success": { "type": "boolean", "example": true },
+      "message": { "type": "string" },
+      "data": {
+        "type": "array",
+        "items": { "$ref": "#/components/schemas/In_ProjectMemberListItem" }
+      },
+      "meta": {
+        "type": "object",
+        "properties": {
+          "pagination": { "$ref": "#/components/schemas/In_PaginationMeta" },
+          "total_rows": { "type": "integer" }
+        }
+      },
+      "timestamp": { "type": "string", "format": "date-time" }
+    }
+  },
+  "In_ProjectMemberPicResponse": {
+    "type": "object",
+    "required": ["success", "message", "data", "timestamp"],
+    "properties": {
+      "success": { "type": "boolean", "example": true },
+      "message": { "type": "string" },
+      "data": {
+        "type": "object",
+        "required": ["success", "record"],
+        "properties": {
+          "success": { "type": "boolean", "example": true },
+          "record": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/In_ProjectMember" }
+          }
+        }
+      },
+      "timestamp": { "type": "string", "format": "date-time" }
+    }
+  },
+  "In_ProjectMemberDeleteResponse": {
+    "type": "object",
+    "required": ["success", "message", "data", "timestamp"],
+    "properties": {
+      "success": { "type": "boolean", "example": true },
+      "message": { "type": "string" },
+      "data": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" }
+        }
+      },
+      "timestamp": { "type": "string", "format": "date-time" }
+    }
+  }
+}

@@ -1,44 +1,53 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, OneToMany, Index } from 'typeorm';
+import {
+    Entity,
+    PrimaryGeneratedColumn,
+    Column,
+    ManyToOne,
+    JoinColumn,
+    OneToMany,
+    Index,
+    Relation,
+} from 'typeorm';
 import { AuditBaseEntity } from './base.entity';
 import { User } from './user.entity';
 import { SCHEMA_NAMES } from '../../shared/constants/schemaNames';
 import { Task } from './task.entity';
 
-
-@Entity({name: SCHEMA_NAMES.TASK_SCHEDULERS})
-@Index(['task_id'])
-@Index(['user_id'])
-@Index(['start_time', 'end_time'])
+@Entity({ name: SCHEMA_NAMES.TASK_SCHEDULERS })
+@Index('idx_task_schedulers_time_range', ['start_time', 'end_time'])
 export class TaskScheduler extends AuditBaseEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id!: string;
+    @PrimaryGeneratedColumn('uuid')
+    id!: string;
 
-  @Column({ name: 'task_id', type: 'uuid' })
-  task_id!: string;
+    @Index('idx_task_schedulers_task_id')
+    @Column({ name: 'task_id', type: 'uuid', nullable: true })
+    task_id!: string | null;
 
-  @ManyToOne(() => Task, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'task_id' })
-  task!: Task;
+    @Index('idx_task_schedulers_user_id')
+    @Column({ name: 'user_id', type: 'uuid', nullable: true })
+    user_id!: string | null;
 
-  @Column({ name: 'user_id', type: 'uuid' })
-  user_id!: string;
+    @Column({ type: 'timestamp with time zone' })
+    start_time!: Date;
 
-  @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'user_id' })
-  user!: User;
+    @Column({ type: 'timestamp with time zone' })
+    end_time!: Date;
 
-  @Column({ name: 'start_time', type: 'timestamp with time zone', nullable: false })
-  start_time!: Date;
+    // NUMERIC dikembalikan driver pg sebagai string
+    @Column({ type: 'numeric', precision: 5, scale: 2, default: 0, nullable: true })
+    actual_hours!: string | null;
 
-  @Column({ name: 'end_time', type: 'timestamp with time zone', nullable: false })
-  end_time!: Date;
+    @Column({ type: 'varchar', length: 50, default: 'scheduled', nullable: true })
+    status!: string | null;
 
-  @Column({ name: 'actual_hours', type: 'numeric', precision: 5, scale: 2, default: 0.00 })
-  actual_hours!: number;
+    @Column({ type: 'text', nullable: true })
+    notes!: string | null;
 
-  @Column({ type: 'varchar', length: 50, default: 'scheduled' })
-  status!: string;
+    @ManyToOne(() => Task, (t) => t.schedulers, { nullable: true, onDelete: 'CASCADE' })
+    @JoinColumn({ name: 'task_id' })
+    task!: Relation<Task> | null;
 
-  @Column({ type: 'text', nullable: true })
-  notes!: string;
+    @ManyToOne(() => User, { nullable: true, onDelete: 'CASCADE' })
+    @JoinColumn({ name: 'user_id' })
+    user!: Relation<User> | null;
 }

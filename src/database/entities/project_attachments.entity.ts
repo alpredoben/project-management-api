@@ -1,50 +1,50 @@
 import {
-  Entity,
-  PrimaryGeneratedColumn,
-  Column,
-  ManyToOne,
-  JoinColumn,
-  Index,
-} from "typeorm";
-import { User } from "./user.entity";
-import { SCHEMA_NAMES } from "../../shared/constants/schemaNames";
-import { AuditBaseEntity } from "./base.entity";
-import { Project } from "./project.entity";
+    Entity,
+    PrimaryGeneratedColumn,
+    Column,
+    ManyToOne,
+    JoinColumn,
+    Index,
+    Relation,
+} from 'typeorm';
+import { User } from './user.entity';
+import { SCHEMA_NAMES } from '../../shared/constants/schemaNames';
+import { AuditBaseEntity } from './base.entity';
+import { Project } from './project.entity';
 
 @Entity({ name: SCHEMA_NAMES.PROJECT_ATTACHMENTS })
-@Index(["project_id"])
-export class ProjectAttachments extends AuditBaseEntity {
-  @PrimaryGeneratedColumn("uuid")
-  id!: string;
+export class ProjectAttachment extends AuditBaseEntity {
+    @PrimaryGeneratedColumn('uuid')
+    id!: string;
 
-  @Column({ name: "project_id", type: "uuid" })
-  project_id!: string;
+    @Index('idx_project_attachments_project_id')
+    @Column({ name: 'project_id', type: 'uuid', nullable: true })
+    project_id!: string | null;
 
-  @ManyToOne(() => Project, (item) => item.project_attachments, {
-    onDelete: "CASCADE",
-  })
-  @JoinColumn({ name: "project_id" })
-  project!: Project;
+    @Column({ type: 'text', nullable: true })
+    description!: string | null;
 
-  @Column({ name: "description", type: "text", nullable: true })
-  description!: string | null;
+    @Column({ type: 'varchar', length: 255 })
+    file_name!: string;
 
-  @Column({ name: "file_name", type: "varchar", length: 255, nullable: false })
-  file_name!: string;
+    @Column({ type: 'text' })
+    file_url!: string;
 
-  @Column({ name: "file_url", type: "text", nullable: false })
-  file_url!: string;
+    // BIGINT dikembalikan driver pg sebagai string
+    @Column({ type: 'bigint', nullable: true, default: null })
+    file_size!: number | null;
 
-  @Column({ name: "file_size", type: "bigint", nullable: true })
-  file_size!: number;
+    @Column({ type: 'varchar', length: 100, nullable: true })
+    file_type!: string | null;
 
-  @Column({ name: "file_type", type: "varchar", length: 100, nullable: true })
-  file_type!: string;
+    @Column({ name: 'uploaded_by', type: 'uuid', nullable: true })
+    uploaded_by!: string | null;
 
-  @Column({ name: "uploaded_by", type: "uuid", nullable: true })
-  uploaded_by_id!: string;
+    @ManyToOne(() => Project, (p) => p.attachments, { nullable: true, onDelete: 'CASCADE' })
+    @JoinColumn({ name: 'project_id' })
+    project!: Relation<Project> | null;
 
-  @ManyToOne(() => User, { onDelete: "SET NULL", nullable: true })
-  @JoinColumn({ name: "uploaded_by" })
-  uploaded_by!: User;
+    @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
+    @JoinColumn({ name: 'uploaded_by' })
+    uploader!: Relation<User> | null;
 }

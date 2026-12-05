@@ -1,37 +1,44 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, JoinColumn, Index } from 'typeorm';
+import {
+    Entity,
+    PrimaryGeneratedColumn,
+    Column,
+    ManyToOne,
+    JoinColumn,
+    Index,
+    Relation,
+} from 'typeorm';
 import { AuditBaseEntity } from './base.entity';
 import { User } from './user.entity';
 import { SCHEMA_NAMES } from '../../shared/constants/schemaNames';
 
-@Entity({name: SCHEMA_NAMES.NOTIFICATIONS})
-@Index(['userId', 'isRead'], { where: 'is_read = FALSE' }) // Partial Index
-@Index(['created_at'])
+@Entity({ name: SCHEMA_NAMES.NOTIFICATIONS })
 export class Notification extends AuditBaseEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id!: string;
+    @PrimaryGeneratedColumn('uuid')
+    id!: string;
 
-  @Column({ name: 'user_id', type: 'uuid' })
-  userId!: string;
+    @Column({ name: 'user_id', type: 'uuid', nullable: true })
+    user_id!: string | null;
 
-  @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'user_id' })
-  user!: User;
+    @Column({ type: 'varchar', length: 150 })
+    title!: string;
 
-  @Column({ type: 'varchar', length: 150, nullable: false })
-  title!: string;
+    @Column({ type: 'text' })
+    message!: string;
 
-  @Column({ type: 'text', nullable: false })
-  message!: string;
+    @Column({ type: 'varchar', length: 50 })
+    type!: string;
 
-  @Column({ type: 'varchar', length: 50, nullable: false })
-  type!: string;
+    // ID entitas terkait (mis. task) agar notifikasi bisa di-deep-link
+    @Column({ name: 'reference_id', type: 'uuid', nullable: true })
+    reference_id!: string | null;
 
-  @Column({ name: 'reference_id', type: 'uuid', nullable: true })
-  referenceId!: string;
+    @Column({ type: 'boolean', default: false, nullable: true })
+    is_read!: boolean;
 
-  @Column({ name: 'is_read', type: 'boolean', default: false })
-  isRead!: boolean;
+    @Column({ type: 'timestamp with time zone', nullable: true })
+    read_at!: Date | null;
 
-  @Column({ name: 'read_at', type: 'timestamp with time zone', nullable: true })
-  readAt!: Date;
+    @ManyToOne(() => User, { nullable: true, onDelete: 'CASCADE' })
+    @JoinColumn({ name: 'user_id' })
+    user!: Relation<User> | null;
 }

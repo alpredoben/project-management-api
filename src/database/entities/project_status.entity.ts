@@ -1,23 +1,26 @@
-import { Entity, PrimaryGeneratedColumn, Column, Index } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, Index, OneToMany, Relation } from 'typeorm';
 import { AuditBaseEntity } from './base.entity';
 import { SCHEMA_NAMES } from '../../shared/constants/schemaNames';
+import { Project } from './project.entity';
 
-
-@Entity({name: SCHEMA_NAMES.PROJECT_STATUS})
-@Index(['sequence_order'])
+@Entity({ name: SCHEMA_NAMES.PROJECT_STATUS })
 export class ProjectStatus extends AuditBaseEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id!: string;
+    @PrimaryGeneratedColumn('uuid')
+    id!: string;
 
-  @Column({ name:'name', type: 'varchar', length: 100,  nullable: false })
-  name!: string;
+    @Column({ type: 'varchar', length: 100 })
+    name!: string;
 
-  @Column({ name: 'color_code', type: 'varchar', length: 7, default: '#FFFFFF' })
-  color_code!: string;
+    @Column({ type: 'varchar', length: 7, default: '#FFFFFF', nullable: true })
+    color_code!: string | null;
 
-  @Column({ name: 'description', type: 'text', nullable: true })
-  description!: string | null;
+    @Index('idx_project_status_order')
+    @Column({ type: 'int', default: 0, nullable: true })
+    sequence_order!: number | null;
 
-  @Column({ name: 'sequence_order', type: 'int', default: 0 })
-  sequence_order!: number;
+    @Column({ type: 'text', nullable: true })
+    description!: string | null;
+
+    @OneToMany(() => Project, (p) => p.project_status)
+    projects!: Relation<Project>[];
 }

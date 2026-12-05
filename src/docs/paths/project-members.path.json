@@ -1,0 +1,324 @@
+{
+    "/project-members/list": {
+        "get": {
+            "tags": ["Project Members"],
+            "summary": "List project members",
+            "description": "Returns active project memberships in a paginated response. Search matches project and user names.",
+            "security": [{ "bearerAuth": [] }],
+            "parameters": [
+                {
+                    "name": "project_id",
+                    "in": "query",
+                    "description": "Filter memberships by project UUID.",
+                    "schema": { "type": "string", "format": "uuid" }
+                },
+                {
+                    "name": "page",
+                    "in": "query",
+                    "schema": { "type": "integer", "minimum": 1, "default": 1 }
+                },
+                {
+                    "name": "limit",
+                    "in": "query",
+                    "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 10 }
+                },
+                {
+                    "name": "search",
+                    "in": "query",
+                    "schema": { "type": "string", "maxLength": 100 },
+                    "description": "Search by user name or project name."
+                },
+                {
+                    "name": "sort_by",
+                    "in": "query",
+                    "schema": {
+                        "type": "string",
+                        "enum": ["project_id", "user_id", "created_at", "updated_at"],
+                        "default": "updated_at"
+                    }
+                },
+                {
+                    "name": "order_by",
+                    "in": "query",
+                    "schema": {
+                        "type": "string",
+                        "enum": ["ASC", "DESC", "asc", "desc"],
+                        "default": "DESC"
+                    }
+                },
+                {
+                    "name": "project_id",
+                    "in": "query",
+                    "schema": {
+                        "type": "string"
+                    }
+                }
+            ],
+            "responses": {
+                "200": {
+                    "description": "Paginated project members.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/In_ProjectMemberPaginationResponse"
+                            }
+                        }
+                    }
+                },
+                "400": {
+                    "description": "Invalid pagination, search, or sorting parameters.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                },
+                "401": { "description": "Authentication is required." }
+            }
+        }
+    },
+    "/project-members/find/{id}": {
+        "get": {
+            "tags": ["Project Members"],
+            "summary": "Find a project member",
+            "security": [{ "bearerAuth": [] }],
+            "parameters": [
+                {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "description": "Project member record ID.",
+                    "schema": { "type": "string", "format": "uuid" }
+                }
+            ],
+            "responses": {
+                "200": {
+                    "description": "Project member found.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/In_ProjectMemberDetailResponse"
+                            }
+                        }
+                    }
+                },
+                "400": {
+                    "description": "The project member ID is not a valid UUID.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                },
+                "401": { "description": "Authentication is required." },
+                "404": {
+                    "description": "Project member not found.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "/project-members/create": {
+        "post": {
+            "tags": ["Project Members"],
+            "summary": "Add a member to a project",
+            "security": [{ "bearerAuth": [] }],
+            "requestBody": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": { "$ref": "#/components/schemas/CreateProjectMemberDto" }
+                    }
+                }
+            },
+            "responses": {
+                "201": {
+                    "description": "Project member created.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ProjectMemberResponse" }
+                        }
+                    }
+                },
+                "400": {
+                    "description": "Required fields or UUID values are invalid.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                },
+                "401": { "description": "Authentication is required." },
+                "409": {
+                    "description": "The user is already an active member of this project.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "/project-members/update/{id}/set-person-in-charge": {
+        "put": {
+            "tags": ["Project Members"],
+            "summary": "Set project members as person in charge",
+            "description": "Sets person_in_charge to true for the listed users who are current members of the project. The path ID is the project ID.",
+            "security": [{ "bearerAuth": [] }],
+            "parameters": [
+                {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "description": "Project ID.",
+                    "schema": { "type": "string", "format": "uuid" }
+                }
+            ],
+            "requestBody": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": { "$ref": "#/components/schemas/SetProjectMemberPicDto" }
+                    }
+                }
+            },
+            "responses": {
+                "200": {
+                    "description": "Person-in-charge status set for matching project members.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ProjectMemberPicResponse" }
+                        }
+                    }
+                },
+                "400": {
+                    "description": "The project ID is not a valid UUID or the body is invalid.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                },
+                "401": { "description": "Authentication is required." },
+                "404": {
+                    "description": "No matching project members were found.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "/project-members/update/{id}": {
+        "put": {
+            "tags": ["Project Members"],
+            "summary": "Update a project member",
+            "security": [{ "bearerAuth": [] }],
+            "parameters": [
+                {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "description": "Project member record ID.",
+                    "schema": { "type": "string", "format": "uuid" }
+                }
+            ],
+            "requestBody": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": { "$ref": "#/components/schemas/UpdateProjectMemberDto" }
+                    }
+                }
+            },
+            "responses": {
+                "200": {
+                    "description": "Project member updated.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ProjectMemberResponse" }
+                        }
+                    }
+                },
+                "400": {
+                    "description": "The ID or request body is invalid.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                },
+                "401": { "description": "Authentication is required." },
+                "404": {
+                    "description": "Project member not found.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                },
+                "409": {
+                    "description": "The user is already an active member of the target project.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "/project-members/delete/{id}": {
+        "delete": {
+            "tags": ["Project Members"],
+            "summary": "Remove a member from a project",
+            "description": "Soft-deletes the project membership.",
+            "security": [{ "bearerAuth": [] }],
+            "parameters": [
+                {
+                    "name": "id",
+                    "in": "path",
+                    "required": true,
+                    "description": "Project member record ID.",
+                    "schema": { "type": "string", "format": "uuid" }
+                }
+            ],
+            "responses": {
+                "200": {
+                    "description": "Project member removed.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/In_ProjectMemberDeleteResponse"
+                            }
+                        }
+                    }
+                },
+                "400": {
+                    "description": "The project member ID is not a valid UUID.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                },
+                "401": { "description": "Authentication is required." },
+                "404": {
+                    "description": "Project member not found.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
