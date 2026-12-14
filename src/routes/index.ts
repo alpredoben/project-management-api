@@ -16,9 +16,9 @@ import positionRoute from '../modules/positions/route';
 import documentPreviewRoute from '../modules/document-preview/route';
 import taskRouter from '../modules/tasks/route';
 import taskAttachmentsRoute from '../modules/task-attachments/route';
+import taskSchedulerRoute from '../modules/task-schedulers/route';
 import projectAttachmentsRoute from '../modules/project-attachments/route';
 import projectMembersRoute from '../modules/project-members/route';
-
 const router = Router();
 
 /** Health Route */
@@ -39,8 +39,8 @@ router.use('/user', userRoute);
 router.use('/position', positionRoute);
 router.use('/document-preview', documentPreviewRoute);
 router.use('/tasks', taskRouter);
+router.use('/task-scheduler', taskSchedulerRoute);
 router.use('/task-attachments', taskAttachmentsRoute);
 router.use('/project-attachments', projectAttachmentsRoute);
 router.use('/project-members', projectMembersRoute);
-
 export default router;

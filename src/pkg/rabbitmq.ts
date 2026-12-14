@@ -2,60 +2,61 @@ import amqp, { Channel, ChannelModel } from 'amqplib';
 import { config } from '../config';
 
 export class RabbitMQService {
-  private connection: ChannelModel | null = null;
+    private connection: ChannelModel | null = null;
 
-  public async connect(): Promise<void> {
-    try {
-      const { username, password, host, port } = config.pkg.rabbitmq;
-      const amqpUrl = `amqp://${username}:${password}@${host}:${port}`;
+    public async connect(): Promise<void> {
+        const { username, password, host, port, vhost } = config.pkg.rabbitmq;
 
-      this.connection = await amqp.connect(amqpUrl);
+        this.connection = await amqp.connect({
+            protocol: 'amqp',
+            hostname: host,
+            port,
+            username,
+            password,
+            vhost,
+        });
 
-      console.log('[RabbitMQ] Connected successfully');
+        console.log('[RabbitMQ] Connected successfully');
 
-      this.connection.on('error', (err) => {
-        console.error('[RabbitMQ] Connection error', err);
-      });
+        this.connection.on('error', (err) => {
+            console.error('[RabbitMQ] Connection error', err);
+        });
 
-      this.connection.on('close', () => {
-        console.warn('[RabbitMQ] Connection closed');
-      });
-    } catch (error) {
-      console.error('[RabbitMQ] Connection failed:', error);
-      process.exit(1);
-    }
-  }
-
-  public async createChannel(label: string): Promise<Channel> {
-    if (!this.connection) {
-      throw new Error(
-        '[RabbitMQ] Connection is not initialized. Ensure connect() is called first.'
-      );
+        this.connection.on('close', () => {
+            console.warn('[RabbitMQ] Connection closed');
+        });
     }
 
-    const channel = await this.connection.createChannel();
+    public async createChannel(label: string): Promise<Channel> {
+        if (!this.connection) {
+            throw new Error(
+                '[RabbitMQ] Connection is not initialized. Ensure connect() is called first.',
+            );
+        }
 
-    channel.on('error', (err) => {
-      console.error(`[RabbitMQ] Channel error (${label}):`, err.message);
-    });
+        const channel = await this.connection.createChannel();
 
-    channel.on('close', () => {
-      console.warn(`[RabbitMQ] Channel closed (${label})`);
-    });
+        channel.on('error', (err) => {
+            console.error(`[RabbitMQ] Channel error (${label}):`, err.message);
+        });
 
-    return channel;
-  }
+        channel.on('close', () => {
+            console.warn(`[RabbitMQ] Channel closed (${label})`);
+        });
 
-  public async disconnect(): Promise<void> {
-    try {
-      if (this.connection) {
-        await this.connection.close();
-      }
-      console.log('[RabbitMQ] Disconnected successfully');
-    } catch (error) {
-      console.error('[RabbitMQ] Error during disconnection:', error);
+        return channel;
     }
-  }
+
+    public async disconnect(): Promise<void> {
+        try {
+            if (this.connection) {
+                await this.connection.close();
+            }
+            console.log('[RabbitMQ] Disconnected successfully');
+        } catch (error) {
+            console.error('[RabbitMQ] Error during disconnection:', error);
+        }
+    }
 }
 
 export const rabbitMQService = new RabbitMQService();

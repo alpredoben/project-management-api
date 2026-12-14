@@ -4,7 +4,6 @@ import {
     Column,
     ManyToOne,
     JoinColumn,
-    OneToMany,
     Index,
     Relation,
 } from 'typeorm';

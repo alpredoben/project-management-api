@@ -1,0 +1,315 @@
+{
+    "/task-scheduler/all": {
+        "get": {
+            "tags": ["Task Scheduler"],
+            "summary": "Get all task schedulers",
+            "description": "Retrieve all task scheduler records.",
+            "security": [
+                {
+                    "bearerAuth": []
+                }
+            ],
+            "responses": {
+                "200": {
+                    "description": "Successfully retrieved task schedulers",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/In_SuccessResponse"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "/task-scheduler/list": {
+        "get": {
+            "tags": ["Task Scheduler"],
+            "summary": "Get task scheduler list",
+            "description": "Retrieve task schedulers with pagination, search, filtering, and sorting.",
+            "security": [
+                {
+                    "bearerAuth": []
+                }
+            ],
+            "parameters": [
+                {
+                    "in": "query",
+                    "name": "page",
+                    "schema": {
+                        "type": "integer",
+                        "default": 1
+                    },
+                    "description": "Page number"
+                },
+                {
+                    "in": "query",
+                    "name": "limit",
+                    "schema": {
+                        "type": "integer",
+                        "default": 10
+                    },
+                    "description": "Number of records per page"
+                },
+                {
+                    "in": "query",
+                    "name": "search",
+                    "schema": {
+                        "type": "string"
+                    },
+                    "description": "Search by status or notes"
+                },
+                {
+                    "in": "query",
+                    "name": "task_id",
+                    "schema": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "description": "Filter by task ID"
+                },
+                {
+                    "in": "query",
+                    "name": "user_id",
+                    "schema": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "description": "Filter by user ID"
+                },
+                {
+                    "in": "query",
+                    "name": "status",
+                    "schema": {
+                        "type": "string",
+                        "maxLength": 50
+                    },
+                    "description": "Filter by scheduler status"
+                },
+                {
+                    "in": "query",
+                    "name": "sort_by",
+                    "schema": {
+                        "type": "string",
+                        "enum": [
+                            "start_time",
+                            "end_time",
+                            "actual_hours",
+                            "status",
+                            "created_at",
+                            "updated_at"
+                        ],
+                        "default": "created_at"
+                    },
+                    "description": "Sorting field"
+                },
+                {
+                    "in": "query",
+                    "name": "order_by",
+                    "schema": {
+                        "type": "string",
+                        "enum": ["ASC", "DESC"],
+                        "default": "DESC"
+                    },
+                    "description": "Sorting direction"
+                }
+            ],
+            "responses": {
+                "200": {
+                    "description": "Successfully retrieved task scheduler list",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/In_PaginationResponse"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "/task-scheduler/find/{id}": {
+        "get": {
+            "tags": ["Task Scheduler"],
+            "summary": "Find task scheduler by ID",
+            "description": "Retrieve a task scheduler record by its UUID.",
+            "security": [
+                {
+                    "bearerAuth": []
+                }
+            ],
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "id",
+                    "required": true,
+                    "schema": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "description": "Task scheduler ID"
+                }
+            ],
+            "responses": {
+                "200": {
+                    "description": "Successfully retrieved task scheduler",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/In_SuccessResponse"
+                            }
+                        }
+                    }
+                },
+                "404": {
+                    "description": "Task scheduler not found"
+                }
+            }
+        }
+    },
+    "/task-scheduler/create": {
+        "post": {
+            "tags": ["Task Scheduler"],
+            "summary": "Create task scheduler",
+            "description": "Create a new task scheduler record.",
+            "security": [
+                {
+                    "bearerAuth": []
+                }
+            ],
+            "requestBody": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/CreateTaskSchedulerDto"
+                        },
+                        "example": {
+                            "task_id": "550e8400-e29b-41d4-a716-446655440000",
+                            "user_id": "550e8400-e29b-41d4-a716-446655440001",
+                            "start_time": "2026-12-07T08:00:00.000Z",
+                            "end_time": "2026-12-07T10:00:00.000Z",
+                            "actual_hours": 2,
+                            "status": "scheduled",
+                            "notes": "Development task"
+                        }
+                    }
+                }
+            },
+            "responses": {
+                "201": {
+                    "description": "Task scheduler successfully created",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/In_SuccessResponse"
+                            }
+                        }
+                    }
+                },
+                "400": {
+                    "description": "Invalid request data"
+                }
+            }
+        }
+    },
+    "/task-scheduler/update/{id}": {
+        "put": {
+            "tags": ["Task Scheduler"],
+            "summary": "Update task scheduler",
+            "description": "Update an existing task scheduler record.",
+            "security": [
+                {
+                    "bearerAuth": []
+                }
+            ],
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "id",
+                    "required": true,
+                    "schema": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "description": "Task scheduler ID"
+                }
+            ],
+            "requestBody": {
+                "required": true,
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/UpdateTaskSchedulerDto"
+                        },
+                        "example": {
+                            "start_time": "2026-12-07T09:00:00.000Z",
+                            "end_time": "2026-12-07T11:00:00.000Z",
+                            "actual_hours": 2,
+                            "status": "in_progress",
+                            "notes": "Updated schedule"
+                        }
+                    }
+                }
+            },
+            "responses": {
+                "200": {
+                    "description": "Task scheduler successfully updated",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/In_SuccessResponse"
+                            }
+                        }
+                    }
+                },
+                "400": {
+                    "description": "Invalid request data"
+                },
+                "404": {
+                    "description": "Task scheduler not found"
+                }
+            }
+        }
+    },
+    "/task-scheduler/delete/{id}": {
+        "delete": {
+            "tags": ["Task Scheduler"],
+            "summary": "Delete task scheduler",
+            "description": "Soft delete a task scheduler record by its UUID.",
+            "security": [
+                {
+                    "bearerAuth": []
+                }
+            ],
+            "parameters": [
+                {
+                    "in": "path",
+                    "name": "id",
+                    "required": true,
+                    "schema": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "description": "Task scheduler ID"
+                }
+            ],
+            "responses": {
+                "200": {
+                    "description": "Task scheduler successfully deleted",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/In_SuccessResponse"
+                            }
+                        }
+                    }
+                },
+                "404": {
+                    "description": "Task scheduler not found"
+                }
+            }
+        }
+    }
+}

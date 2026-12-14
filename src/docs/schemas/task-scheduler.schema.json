@@ -1,0 +1,98 @@
+{
+    "CreateTaskSchedulerDto": {
+        "type": "object",
+        "required": ["start_time", "end_time"],
+        "properties": {
+            "task_id": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true,
+                "description": "Task ID associated with this scheduler."
+            },
+            "user_id": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true,
+                "description": "User ID assigned to this scheduler."
+            },
+            "start_time": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Scheduler start date and time."
+            },
+            "end_time": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Scheduler end date and time. Must be greater than start_time."
+            },
+            "actual_hours": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 999.99,
+                "multipleOf": 0.01,
+                "default": 0,
+                "nullable": true,
+                "description": "Actual working hours."
+            },
+            "status": {
+                "type": "string",
+                "maxLength": 50,
+                "default": "scheduled",
+                "nullable": true,
+                "description": "Scheduler status."
+            },
+            "notes": {
+                "type": "string",
+                "nullable": true,
+                "description": "Additional scheduler notes."
+            }
+        }
+    },
+    "UpdateTaskSchedulerDto": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+            "task_id": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true,
+                "description": "Task ID associated with this scheduler."
+            },
+            "user_id": {
+                "type": "string",
+                "format": "uuid",
+                "nullable": true,
+                "description": "User ID assigned to this scheduler."
+            },
+            "start_time": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Scheduler start date and time."
+            },
+            "end_time": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Scheduler end date and time. Must be greater than start_time."
+            },
+            "actual_hours": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 999.99,
+                "multipleOf": 0.01,
+                "nullable": true,
+                "description": "Actual working hours."
+            },
+            "status": {
+                "type": "string",
+                "maxLength": 50,
+                "nullable": true,
+                "description": "Scheduler status."
+            },
+            "notes": {
+                "type": "string",
+                "nullable": true,
+                "description": "Additional scheduler notes."
+            }
+        }
+    }
+}

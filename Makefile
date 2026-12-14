@@ -1,7 +1,12 @@
-.PHONY: dev-network dev-check-env dev-up dev-restart \
-    dev-logs dev-down dev-down-all dev-status dev-build-no-cache \
-    dev-compose-migrate dev-compose-migrate-revert dev-local-migrate \
-    clean-images help
+.DEFAULT_GOAL := help
+
+.PHONY: dev-network dev-check-env dev-check-sysctl dev-up dev-up-no-cache \
+	dev-rebuild-app dev-build-no-cache dev-restart dev-restart-app dev-restart-queue \
+	dev-logs dev-log-app dev-log-opensearch dev-diagnose-opensearch \
+	dev-down dev-down-all dev-status \
+	dev-compose-migrate dev-compose-migrate-revert dev-compose-seed dev-local-migrate \
+	dev-redis-healthcheck dev-fresh-run \
+	clean-images help
 
 
 # SERVICE NAME
@@ -25,19 +30,17 @@ NETWORK_PROD = pm-network-prod
 
 # Container Name Development
 CONTAINER_API_DEV = pm-api-dev
-CONTAINER_REDIS_DEV = pm-redis-dev
-CONTAINER_DATABASE_DEV = pm-db-dev
-CONTAINER_RABBIT_DEV = pm-rabbitmq-dev
 
-# Container Name Development
+# Container Name Production
 CONTAINER_API_PROD = pm-api-prod
 
 # Global variables
-HEALTHCHECK_TIMEOUT=120
+# Waktu tunggu (detik) sampai semua service sehat saat `make dev-up`.
+# Start pertama OpenSearch pada volume baru bisa lambat, jadi nilainya dibuat longgar.
+HEALTHCHECK_TIMEOUT = 240
 
-
-# =============== CLI Development =========================
-
+# Perintah compose development yang dipakai berulang
+COMPOSE_DEV_CMD = docker compose -p $(PROJECT_DEV) --env-file $(ENV_DEV) -f $(COMPOSE_DEV)
 
 # Check and create network if not exists
 dev-network:
@@ -48,80 +51,92 @@ dev-network:
 dev-check-env:
 	@test -f $(ENV_DEV) || (echo "!! File $(ENV_DEV) untuk infrastruktur tidak ditemukan" && exit 1)
 
-# Start development infrastructure
+# Cek vm.max_map_count (wajib >= 262144 untuk OpenSearch).
+# Dijalankan manual di Linux native. Di Docker Desktop/WSL2 nilainya ada di VM Docker,
+# jalankan: wsl -d docker-desktop sysctl vm.max_map_count
+dev-check-sysctl:
+	@test "$$(sysctl -n vm.max_map_count)" -ge 262144 || \
+		(echo "!! vm.max_map_count < 262144. Jalankan: sudo sysctl -w vm.max_map_count=262144" && exit 1)
+	@echo ">> vm.max_map_count OK"
+
+# Start development infrastructure (menunggu semua service sehat)
 dev-up: dev-check-env dev-network
-	docker compose -p $(PROJECT_DEV) --env-file $(ENV_DEV) -f $(COMPOSE_DEV) up -d --force-recreate --remove-orphans --renew-anon-volumes
+	$(COMPOSE_DEV_CMD) up -d --force-recreate --remove-orphans --renew-anon-volumes --wait --wait-timeout $(HEALTHCHECK_TIMEOUT)
 
 dev-rebuild-app:
-	docker compose -p $(PROJECT_DEV) --env-file $(ENV_DEV) -f $(COMPOSE_DEV) up -d --build $(CONTAINER_API_DEV)
+	$(COMPOSE_DEV_CMD) up -d --build $(CONTAINER_API_DEV)
 
 # Build development image without cache
 dev-build-no-cache: dev-check-env dev-network
-	docker compose -p $(PROJECT_DEV) --env-file $(ENV_DEV) -f $(COMPOSE_DEV) build --no-cache
+	$(COMPOSE_DEV_CMD) build --no-cache
 
 # Build and start development infrastructure without cache
 dev-up-no-cache: dev-check-env dev-network
-	docker compose -p $(PROJECT_DEV) --env-file $(ENV_DEV) -f $(COMPOSE_DEV) build --no-cache
-	docker compose -p $(PROJECT_DEV) --env-file $(ENV_DEV) -f $(COMPOSE_DEV) up -d --force-recreate
+	$(COMPOSE_DEV_CMD) build --no-cache
+	$(COMPOSE_DEV_CMD) up -d --force-recreate --remove-orphans --wait --wait-timeout $(HEALTHCHECK_TIMEOUT)
 
 dev-restart: dev-check-env
-	docker compose -p $(PROJECT_DEV) --env-file $(ENV_DEV) -f $(COMPOSE_DEV) up -d --force-recreate 
+	$(COMPOSE_DEV_CMD) up -d --force-recreate --remove-orphans
 
 dev-logs:
-	docker compose -p $(PROJECT_DEV) --env-file $(ENV_DEV) -f $(COMPOSE_DEV) logs -f
+	$(COMPOSE_DEV_CMD) logs -f
 
 dev-log-app:
-	docker compose -p $(PROJECT_DEV) --env-file $(ENV_DEV) -f $(COMPOSE_DEV) logs -f $(CONTAINER_API_DEV)
+	$(COMPOSE_DEV_CMD) logs -f $(CONTAINER_API_DEV)
 
 dev-down:
-	docker compose -p $(PROJECT_DEV) --env-file $(ENV_DEV) -f $(COMPOSE_DEV) down
+	$(COMPOSE_DEV_CMD) down
 
 dev-down-all:
-	docker compose -p $(PROJECT_DEV) --env-file $(ENV_DEV) -f $(COMPOSE_DEV) down -v
+	$(COMPOSE_DEV_CMD) down -v
 
 dev-status:
 	@echo ">> Infrastruktur Development:"
-	@docker compose -p $(PROJECT_DEV) --env-file $(ENV_DEV) -f $(COMPOSE_DEV) ps
+	@$(COMPOSE_DEV_CMD) ps
 
 dev-compose-migrate:
-	docker compose -p $(PROJECT_DEV) --env-file $(ENV_DEV) -f $(COMPOSE_DEV) exec $(SERVICE_DEV_NAME) npm run migration:run
+	$(COMPOSE_DEV_CMD) exec $(SERVICE_DEV_NAME) npm run migration:run
 
 # Revert last database migration via Docker Compose
 dev-compose-migrate-revert:
-	docker compose -p $(PROJECT_DEV) --env-file $(ENV_DEV) -f $(COMPOSE_DEV) exec $(SERVICE_DEV_NAME) npm run migration:revert
-
-dev-restart-queue:
-	docker compose -p $(PROJECT_DEV) --env-file $(ENV_DEV) -f $(COMPOSE_DEV) restart $(CONTAINER_RABBIT_DEV)
+	$(COMPOSE_DEV_CMD) exec $(SERVICE_DEV_NAME) npm run migration:revert
 
 dev-restart-app:
-	docker compose -p $(PROJECT_DEV) --env-file $(ENV_DEV) -f $(COMPOSE_DEV) restart $(CONTAINER_API_DEV) 
+	$(COMPOSE_DEV_CMD) restart $(CONTAINER_API_DEV)
 
-# Run Seeder 
+# Run Seeder
 dev-compose-seed:
-	docker compose -p $(PROJECT_DEV) --env-file $(ENV_DEV) -f $(COMPOSE_DEV) exec $(SERVICE_DEV_NAME) npm run seed
+	$(COMPOSE_DEV_CMD) exec $(SERVICE_DEV_NAME) npm run seed
 
 dev-local-migrate:
 	npm run migration:run
 
-dev-redis-healthcheck:
-	docker inspect --format='{{json .State.Health.Status}}' $(CONTAINER_REDIS_DEV)
-
-dev-fresh-run: dev-down-all  dev-up  dev-compose-migrate dev-compose-seed  dev-log-app
-	
+dev-fresh-run: dev-down-all dev-up dev-compose-migrate dev-compose-seed dev-log-app
 
 clean-images:
 	docker image prune -f
 
 help:
 	@echo "Infrastruktur Development:"
-	@echo "  make dev-network           - Inspeksi dan membuat jaringan baru bernama $(NETWORK_DEV) pada lingkungan development"
-	@echo "  make dev-check-env         - Cek ketersediaan file environment pada lingkungan development"
-	@echo "  make dev-up                - Jalankan seluruh infrastruktur pada lingkungan development"
-	@echo "  make dev-build-no-cache    - Build ulang image docker tanpa cache pada lingkungan development"
-	@echo "  make dev-up-no-cache       - Build tanpa cache dan jalankan ulang seluruh infrastruktur development"
-	@echo "  make dev-restart           - Restart infrastruktur pada lingkungan development"
-	@echo "  make dev-logs              - Log infrastruktur pada lingkungan development"
-	@echo "  make dev-down              - Matikan infrastruktur pada lingkungan development"
-	@echo "  make dev-down-all          - Matikan dan hapus seluruh volume infrastruktur pada lingkungan development"
-	@echo "  make dev-status            - Tampilkan status container dan image infrastruktur yang aktif"
-	@echo "  make clean-images          - Hapus image docker lama yang menumpuk"
+	@echo "  make dev-network               - Buat jaringan $(NETWORK_DEV) jika belum ada"
+	@echo "  make dev-check-env             - Cek ketersediaan file $(ENV_DEV)"
+	@echo "  make dev-check-sysctl          - Cek vm.max_map_count untuk OpenSearch (Linux native)"
+	@echo "  make dev-up                    - Jalankan seluruh infrastruktur dan tunggu sampai sehat"
+	@echo "  make dev-build-no-cache        - Build ulang image docker tanpa cache"
+	@echo "  make dev-up-no-cache           - Build tanpa cache lalu jalankan ulang infrastruktur"
+	@echo "  make dev-rebuild-app           - Build ulang dan jalankan hanya service API"
+	@echo "  make dev-restart               - Recreate container infrastruktur"
+	@echo "  make dev-restart-app           - Restart container API"
+	@echo "  make dev-logs                  - Log seluruh infrastruktur"
+	@echo "  make dev-log-app               - Log container API"
+	@echo "  make dev-log-opensearch        - Log container OpenSearch"
+	@echo "  make dev-diagnose-opensearch   - Diagnosis cepat jika OpenSearch gagal start"
+	@echo "  make dev-down                  - Matikan infrastruktur"
+	@echo "  make dev-down-all              - Matikan dan hapus seluruh volume"
+	@echo "  make dev-status                - Tampilkan status container"
+	@echo "  make dev-compose-migrate       - Jalankan migration di container API"
+	@echo "  make dev-compose-migrate-revert- Revert migration terakhir di container API"
+	@echo "  make dev-compose-seed          - Jalankan seeder di container API"
+	@echo "  make dev-local-migrate         - Jalankan migration dari host (tanpa Docker)"
+	@echo "  make dev-fresh-run             - Reset total: hapus volume, up, migrate, seed, lalu tampilkan log API"
+	@echo "  make clean-images              - Hapus image docker lama yang menumpuk"
