@@ -484,7 +484,7 @@ export class CreateMigrationSchema1700000000001 implements MigrationInterface {
 
         // 8a. project member harus member aktif workspace project tersebut
         await q.query(`
-      CREATE FUNCTION "fn_project_member_requires_workspace_member"() RETURNS trigger AS $$
+      CREATE OR REPLACE FUNCTION "fn_project_member_requires_workspace_member"() RETURNS trigger AS $$
       BEGIN
         IF NEW."deleted_at" IS NULL AND NOT EXISTS (
           SELECT 1
@@ -509,7 +509,7 @@ export class CreateMigrationSchema1700000000001 implements MigrationInterface {
 
         // 8b. assignee harus member aktif project dari task tersebut
         await q.query(`
-      CREATE FUNCTION "fn_task_assignee_requires_project_member"() RETURNS trigger AS $$
+      CREATE OR REPLACE FUNCTION "fn_task_assignee_requires_project_member"() RETURNS trigger AS $$
       BEGIN
         IF NEW."deleted_at" IS NULL AND NOT EXISTS (
           SELECT 1
@@ -534,7 +534,7 @@ export class CreateMigrationSchema1700000000001 implements MigrationInterface {
 
         // 8c. cascade soft delete: workspace member -> project member -> assignee
         await q.query(`
-      CREATE FUNCTION "fn_cascade_workspace_member_removal"() RETURNS trigger AS $$
+      CREATE OR REPLACE FUNCTION "fn_cascade_workspace_member_removal"() RETURNS trigger AS $$
       BEGIN
         UPDATE "project_members" pm
            SET "deleted_at" = NEW."deleted_at",
@@ -557,7 +557,7 @@ export class CreateMigrationSchema1700000000001 implements MigrationInterface {
     `);
 
         await q.query(`
-      CREATE FUNCTION "fn_cascade_project_member_removal"() RETURNS trigger AS $$
+      CREATE OR REPLACE FUNCTION "fn_cascade_project_member_removal"() RETURNS trigger AS $$
       BEGIN
         UPDATE "task_assignees" ta
            SET "deleted_at" = NEW."deleted_at",

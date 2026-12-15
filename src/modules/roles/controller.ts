@@ -5,7 +5,7 @@ import { ROLE_SORT_FIELDS, RoleSortField } from './dto';
 import { roleService as service } from './service';
 
 export class RoleController {
-    fetchPagination = handleList<RoleSortField, 'exception_role_name'>(
+    fetchPagination = handleList<RoleSortField, 'exception_role_name' | 'scope'>(
         'role',
         ROLE_SORT_FIELDS,
         'created_at',
@@ -16,6 +16,8 @@ export class RoleController {
                     ? [query.exception_role_name]
                     : undefined,
             }),
+        'ASC',
+        ['exception_role_name', 'scope'],
     );
 
     findById = handle(HTTP_STATUS.OK, 'retrieved', 'role', (req) =>
@@ -25,6 +27,7 @@ export class RoleController {
     create = handle(HTTP_STATUS.CREATED, 'created', 'role', (req) =>
         service.create({
             name: req.body.name,
+            scope: req.body.scope,
             slug: createSlug(req.body.name),
             description: req.body.description ?? null,
             ...makeBaseAudit(req, 'create'),
@@ -33,7 +36,7 @@ export class RoleController {
 
     update = handle(HTTP_STATUS.OK, 'updated', 'role', (req) =>
         service.update(reqIdParam(req), {
-            ...pick(req.body, ['name', 'description']),
+            ...pick(req.body, ['name', 'description', 'scope']),
             ...makeBaseAudit(req, 'update'),
         }),
     );

@@ -143,7 +143,7 @@ export class AuthController {
         try {
             const data = await userService.updateAccount(
                 req.user!.id,
-                { name: req.body.name, phone: req.body.phone },
+                { name: req.body.name, nip: req.body.nip, phone: req.body.phone },
                 makeBaseAudit(req, 'update'),
             );
             ResponseAPI.success(

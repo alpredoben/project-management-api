@@ -1,295 +1,300 @@
 {
-  "LoginDto": {
-    "type": "object",
-    "required": ["email", "password"],
-    "properties": {
-      "email": {
-        "type": "string",
-        "format": "email",
-        "default": "superadmin@system.com"
-      },
-      "password": {
-        "type": "string",
-        "format": "password",
-        "writeOnly": true,
-        "default": "password123"
-      },
-      "remember_password": {
-        "type": "boolean",
-        "default": false
-      }
-    }
-  },
-  "RegisterDto": {
-    "type": "object",
-    "required": ["name", "nip", "email", "password", "confirm_password"],
-    "properties": {
-      "name": { "type": "string", "example": "Example User" },
-      "nip": { "type": "string", "maxLength": 50, "example": "1987654321" },
-      "email": { "type": "string", "format": "email" },
-      "password": { "type": "string", "format": "password", "minLength": 8 },
-      "confirm_password": {
-        "type": "string",
-        "format": "password",
-        "minLength": 8
-      }
-    }
-  },
-  "ForgotPasswordDto": {
-    "type": "object",
-    "required": ["email"],
-    "properties": { "email": { "type": "string", "format": "email" } }
-  },
-  "ResetPasswordDto": {
-    "type": "object",
-    "required": ["new_password", "confirm_password"],
-    "properties": {
-      "new_password": {
-        "type": "string",
-        "format": "password",
-        "minLength": 8
-      },
-      "confirm_password": {
-        "type": "string",
-        "format": "password",
-        "minLength": 8
-      },
-      "token": {
-        "type": "string",
-        "description": "Optional when the token is passed as a query parameter."
-      }
-    }
-  },
-  "ChangeAvatarDto": {
-    "type": "object",
-    "required": ["file_avatar"],
-    "properties": {
-      "file_avatar": {
-        "type": "string",
-        "format": "binary",
-        "description": "Single JPG, JPEG, or PNG image (maximum 5 MB)."
-      }
-    }
-  },
-  "UpdateAccountDto": {
-    "type": "object",
-    "minProperties": 1,
-    "properties": {
-      "name": { "type": "string", "maxLength": 150 },
-      "phone": { "type": "string", "nullable": true, "maxLength": 150 }
-    }
-  },
-  "RefreshTokenDto": {
-    "type": "object",
-    "required": ["refresh_token"],
-    "properties": {
-      "refresh_token": {
-        "type": "string",
-        "description": "Accepted as an alias for access_token."
-      }
+    "LoginDto": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+            "email": {
+                "type": "string",
+                "format": "email",
+                "default": "superadmin@system.com"
+            },
+            "password": {
+                "type": "string",
+                "format": "password",
+                "writeOnly": true,
+                "default": "password123"
+            },
+            "remember_password": {
+                "type": "boolean",
+                "default": false
+            }
+        }
     },
-    "example": { "refresh_token": "eyJ...refresh-token" }
-  },
-  "AuthPermission": {
-    "type": "object",
-    "required": ["id", "name"],
-    "properties": {
-      "id": { "type": "string", "format": "uuid" },
-      "name": { "type": "string", "example": "View Projects" }
-    }
-  },
-  "AuthRole": {
-    "type": "object",
-    "required": ["id", "name", "slug", "permissions"],
-    "properties": {
-      "id": { "type": "string", "format": "uuid" },
-      "name": { "type": "string", "example": "Project Manager" },
-      "slug": {
-        "type": "string",
-        "nullable": true,
-        "example": "project-manager"
-      },
-      "permissions": {
-        "type": "array",
-        "items": { "$ref": "#/components/schemas/AuthPermission" }
-      }
-    }
-  },
-  "AuthMenuParent": {
-    "type": "object",
-    "required": [
-      "id",
-      "name",
-      "slug",
-      "icon",
-      "order_number",
-      "parent",
-      "children"
-    ],
-    "properties": {
-      "id": { "type": "string", "format": "uuid" },
-      "name": { "type": "string" },
-      "slug": { "type": "string" },
-      "path": { "type": "string" },
-      "icon": { "type": "string", "nullable": true },
-      "parent_id": { "type": "string", "format": "uuid", "nullable": true },
-      "order_number": { "type": "integer" },
-      "parent": {
-        "nullable": true,
-        "allOf": [{ "$ref": "#/components/schemas/AuthMenuParent" }]
-      },
-      "children": {
-        "type": "array",
-        "items": { "$ref": "#/components/schemas/AuthMenuParent" }
-      }
-    }
-  },
-  "AuthMenu": {
-    "allOf": [
-      { "$ref": "#/components/schemas/AuthMenuParent" },
-      {
+    "RegisterDto": {
         "type": "object",
+        "required": ["name", "nip", "email", "password", "confirm_password"],
         "properties": {
-          "children": {
-            "type": "array",
-            "items": { "$ref": "#/components/schemas/AuthMenu" }
-          }
+            "name": { "type": "string", "example": "Example User" },
+            "nip": { "type": "string", "maxLength": 50, "example": "1987654321" },
+            "email": { "type": "string", "format": "email" },
+            "password": { "type": "string", "format": "password", "minLength": 8 },
+            "confirm_password": {
+                "type": "string",
+                "format": "password",
+                "minLength": 8
+            }
         }
-      }
-    ]
-  },
-  "AuthRoleMenuPermission": {
-    "type": "object",
-    "required": ["role", "menu"],
-    "properties": {
-      "role": {
+    },
+    "ForgotPasswordDto": {
         "type": "object",
-        "required": ["id", "name", "slug"],
+        "required": ["email"],
+        "properties": { "email": { "type": "string", "format": "email" } }
+    },
+    "ResetPasswordDto": {
+        "type": "object",
+        "required": ["new_password", "confirm_password"],
         "properties": {
-          "id": { "type": "string", "format": "uuid" },
-          "name": { "type": "string" },
-          "slug": { "type": "string", "nullable": true }
+            "new_password": {
+                "type": "string",
+                "format": "password",
+                "minLength": 8
+            },
+            "confirm_password": {
+                "type": "string",
+                "format": "password",
+                "minLength": 8
+            },
+            "token": {
+                "type": "string",
+                "description": "Optional when the token is passed as a query parameter."
+            }
         }
-      },
-      "menu": { "$ref": "#/components/schemas/AuthMenu" }
+    },
+    "ChangeAvatarDto": {
+        "type": "object",
+        "required": ["file_avatar"],
+        "properties": {
+            "file_avatar": {
+                "type": "string",
+                "format": "binary",
+                "description": "Single JPG, JPEG, or PNG image (maximum 5 MB)."
+            }
+        }
+    },
+    "UpdateAccountDto": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+            "name": { "type": "string", "maxLength": 150 },
+            "nip": { "type": "string", "maxLength": 50 },
+            "phone": { "type": "string", "nullable": true, "maxLength": 150 }
+        }
+    },
+    "RefreshTokenDto": {
+        "type": "object",
+        "required": ["refresh_token"],
+        "properties": {
+            "refresh_token": {
+                "type": "string",
+                "description": "Accepted as an alias for access_token."
+            }
+        },
+        "example": { "refresh_token": "eyJ...refresh-token" }
+    },
+    "AuthPermission": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+            "id": { "type": "string", "format": "uuid" },
+            "name": { "type": "string", "example": "View Projects" }
+        }
+    },
+    "AuthRole": {
+        "type": "object",
+        "required": ["id", "name", "slug", "permissions"],
+        "properties": {
+            "id": { "type": "string", "format": "uuid" },
+            "name": { "type": "string", "example": "Project Manager" },
+            "slug": {
+                "type": "string",
+                "nullable": true,
+                "example": "project-manager"
+            },
+            "permissions": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/AuthPermission" }
+            }
+        }
+    },
+    "AuthMenuParent": {
+        "type": "object",
+        "required": ["id", "name", "slug", "icon", "order_number", "parent", "children"],
+        "properties": {
+            "id": { "type": "string", "format": "uuid" },
+            "name": { "type": "string" },
+            "slug": { "type": "string" },
+            "path": { "type": "string" },
+            "icon": { "type": "string", "nullable": true },
+            "parent_id": { "type": "string", "format": "uuid", "nullable": true },
+            "order_number": { "type": "integer" },
+            "parent": {
+                "nullable": true,
+                "allOf": [{ "$ref": "#/components/schemas/AuthMenuParent" }]
+            },
+            "children": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/AuthMenuParent" }
+            }
+        }
+    },
+    "AuthMenu": {
+        "allOf": [
+            { "$ref": "#/components/schemas/AuthMenuParent" },
+            {
+                "type": "object",
+                "properties": {
+                    "children": {
+                        "type": "array",
+                        "items": { "$ref": "#/components/schemas/AuthMenu" }
+                    }
+                }
+            }
+        ]
+    },
+    "AuthRoleMenuPermission": {
+        "type": "object",
+        "required": ["role", "menu"],
+        "properties": {
+            "role": {
+                "type": "object",
+                "required": ["id", "name", "slug"],
+                "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "name": { "type": "string" },
+                    "slug": { "type": "string", "nullable": true }
+                }
+            },
+            "menu": { "$ref": "#/components/schemas/AuthMenu" }
+        }
+    },
+    "AuthUserProfile": {
+        "type": "object",
+        "required": [
+            "id",
+            "name",
+            "nip",
+            "email",
+            "avatar",
+            "is_active",
+            "is_email_verified",
+            "is_login",
+            "last_login_at",
+            "roles",
+            "permissions"
+        ],
+        "properties": {
+            "id": { "type": "string", "format": "uuid" },
+            "name": { "type": "string", "nullable": true, "example": "Example User" },
+            "nip": { "type": "string", "nullable": true, "example": "1987654321" },
+            "email": {
+                "type": "string",
+                "format": "email",
+                "example": "user@example.com"
+            },
+            "avatar": { "type": "string", "nullable": true },
+            "is_active": { "type": "boolean", "example": true },
+            "is_email_verified": { "type": "boolean", "example": true },
+            "is_login": { "type": "boolean", "example": true },
+            "last_login_at": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+            },
+            "roles": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/AuthRole" }
+            },
+            "permissions": {
+                "type": "array",
+                "description": "Unique active permissions from assigned roles.",
+                "items": { "$ref": "#/components/schemas/AuthPermission" }
+            }
+        }
+    },
+    "AuthTokenPair": {
+        "type": "object",
+        "required": ["token_type", "access_token", "refresh_token"],
+        "properties": {
+            "token_type": {
+                "type": "string",
+                "enum": ["Bearer"],
+                "example": "Bearer"
+            },
+            "access_token": {
+                "type": "string",
+                "description": "JWT access token.",
+                "example": "eyJ...access-token"
+            },
+            "refresh_token": {
+                "type": "string",
+                "description": "JWT refresh token.",
+                "example": "eyJ...refresh-token"
+            }
+        }
+    },
+    "LoginResponse": {
+        "allOf": [
+            { "$ref": "#/components/schemas/In_SuccessResponse" },
+            {
+                "type": "object",
+                "properties": {
+                    "data": { "$ref": "#/components/schemas/AuthTokenPair" }
+                }
+            }
+        ]
+    },
+    "RefreshTokenResponse": {
+        "allOf": [
+            { "$ref": "#/components/schemas/In_SuccessResponse" },
+            {
+                "type": "object",
+                "properties": {
+                    "data": { "$ref": "#/components/schemas/AuthTokenPair" }
+                }
+            }
+        ]
+    },
+    "LogoutResponse": {
+        "allOf": [
+            { "$ref": "#/components/schemas/In_SuccessResponse" },
+            {
+                "type": "object",
+                "properties": {
+                    "message": { "type": "string", "example": "Logout berhasil." }
+                }
+            }
+        ]
+    },
+    "CurrentUserResponse": {
+        "allOf": [
+            { "$ref": "#/components/schemas/In_SuccessResponse" },
+            {
+                "type": "object",
+                "properties": {
+                    "data": { "$ref": "#/components/schemas/AuthUserProfile" }
+                }
+            }
+        ]
+    },
+    "ChangeUserPasswordDto": {
+        "type": "object",
+        "required": ["old_password", "new_password", "confirm_password"],
+        "properties": {
+            "old_password": { "type": "string", "format": "password", "writeOnly": true },
+            "new_password": {
+                "type": "string",
+                "format": "password",
+                "writeOnly": true,
+                "minLength": 8,
+                "maxLength": 72
+            },
+            "confirm_password": {
+                "type": "string",
+                "format": "password",
+                "writeOnly": true,
+                "minLength": 8,
+                "maxLength": 72
+            }
+        }
     }
-  },
-  "AuthUserProfile": {
-    "type": "object",
-    "required": [
-      "id",
-      "name",
-      "nip",
-      "email",
-      "avatar",
-      "is_active",
-      "is_email_verified",
-      "is_login",
-      "last_login_at",
-      "roles",
-      "permissions"
-    ],
-    "properties": {
-      "id": { "type": "string", "format": "uuid" },
-      "name": { "type": "string", "nullable": true, "example": "Example User" },
-      "nip": { "type": "string", "nullable": true, "example": "1987654321" },
-      "email": {
-        "type": "string",
-        "format": "email",
-        "example": "user@example.com"
-      },
-      "avatar": { "type": "string", "nullable": true },
-      "is_active": { "type": "boolean", "example": true },
-      "is_email_verified": { "type": "boolean", "example": true },
-      "is_login": { "type": "boolean", "example": true },
-      "last_login_at": {
-        "type": "string",
-        "format": "date-time",
-        "nullable": true
-      },
-      "roles": {
-        "type": "array",
-        "items": { "$ref": "#/components/schemas/AuthRole" }
-      },
-      "permissions": {
-        "type": "array",
-        "description": "Unique active permissions from assigned roles.",
-        "items": { "$ref": "#/components/schemas/AuthPermission" }
-      }
-    }
-  },
-  "AuthTokenPair": {
-    "type": "object",
-    "required": ["token_type", "access_token", "refresh_token"],
-    "properties": {
-      "token_type": {
-        "type": "string",
-        "enum": ["Bearer"],
-        "example": "Bearer"
-      },
-      "access_token": {
-        "type": "string",
-        "description": "JWT access token.",
-        "example": "eyJ...access-token"
-      },
-      "refresh_token": {
-        "type": "string",
-        "description": "JWT refresh token.",
-        "example": "eyJ...refresh-token"
-      }
-    }
-  },
-  "LoginResponse": {
-    "allOf": [
-      { "$ref": "#/components/schemas/In_SuccessResponse" },
-      {
-        "type": "object",
-        "properties": {
-          "data": { "$ref": "#/components/schemas/AuthTokenPair" }
-        }
-      }
-    ]
-  },
-  "RefreshTokenResponse": {
-    "allOf": [
-      { "$ref": "#/components/schemas/In_SuccessResponse" },
-      {
-        "type": "object",
-        "properties": {
-          "data": { "$ref": "#/components/schemas/AuthTokenPair" }
-        }
-      }
-    ]
-  },
-  "LogoutResponse": {
-    "allOf": [
-      { "$ref": "#/components/schemas/In_SuccessResponse" },
-      {
-        "type": "object",
-        "properties": {
-          "message": { "type": "string", "example": "Logout berhasil." }
-        }
-      }
-    ]
-  },
-  "CurrentUserResponse": {
-    "allOf": [
-      { "$ref": "#/components/schemas/In_SuccessResponse" },
-      {
-        "type": "object",
-        "properties": {
-          "data": { "$ref": "#/components/schemas/AuthUserProfile" }
-        }
-      }
-    ]
-  },
-  "ChangeUserPasswordDto": {
-    "type": "object",
-    "required": ["old_password", "new_password", "confirm_password"],
-    "properties": {
-      "old_password": { "type": "string", "format": "password", "writeOnly": true },
-      "new_password": { "type": "string", "format": "password", "writeOnly": true, "minLength": 8, "maxLength": 72 },
-      "confirm_password": { "type": "string", "format": "password", "writeOnly": true, "minLength": 8, "maxLength": 72 }
-    }
-  }
 }

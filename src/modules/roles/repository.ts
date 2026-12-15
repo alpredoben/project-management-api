@@ -24,6 +24,7 @@ export class RoleRepository {
                 'role.id',
                 'role.name',
                 'role.slug',
+                'role.scope',
                 'role.description',
                 'role.created_at',
                 'role.updated_at',
@@ -39,6 +40,10 @@ export class RoleRepository {
         )`,
                 { search: `%${query.search}%` },
             );
+        }
+
+        if (query.scope) {
+            queryBuilder.andWhere('role.scope = :scope', { scope: query.scope });
         }
 
         const exceptionRoles = query.exception_role_name;
@@ -73,6 +78,7 @@ export class RoleRepository {
                 id: true,
                 name: true,
                 slug: true,
+                scope: true,
                 description: true,
                 created_at: true,
                 updated_at: true,

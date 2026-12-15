@@ -1,10 +1,9 @@
-import { Entity, PrimaryGeneratedColumn, Column, OneToMany, ManyToMany, JoinTable } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToMany, JoinTable } from 'typeorm';
 import { AuditBaseEntity } from './base.entity';
 import { User } from './user.entity';
 import { Permission } from './permission.entity';
 import { SCHEMA_NAMES } from '../../shared/constants/schemaNames';
-
-export type RoleScope = 'global' | 'workspace' | 'project';
+import { RoleScope } from '../../shared/constants';
 @Entity({ name: SCHEMA_NAMES.ROLES })
 export class Role extends AuditBaseEntity {
     @PrimaryGeneratedColumn('uuid')

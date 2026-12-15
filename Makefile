@@ -108,6 +108,10 @@ dev-restart-app:
 dev-compose-seed:
 	$(COMPOSE_DEV_CMD) exec $(SERVICE_DEV_NAME) npm run seed
 
+# Rollback
+dev-compose-migrate-rollback:
+	$(COMPOSE_DEV_CMD) exec $(SERVICE_DEV_NAME) npm run migration:rollback
+
 dev-local-migrate:
 	npm run migration:run
 

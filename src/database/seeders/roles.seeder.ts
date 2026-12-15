@@ -3,10 +3,13 @@ import { EntityManager } from 'typeorm';
 import { Role } from '../entities/role.entity';
 import { createSlug } from '../../shared/utils/helper';
 
-const ROLES = [
-    { name: 'Super Admin', scope: 'global' },
-    { name: 'Owner', scope: 'workspace' },
-    { name: 'Member', scope: 'project' },
+export const ROLES = [
+    { name: 'Super Admin', code: 'super_admin', scope: 'global' },
+    { name: 'Owner', code: 'owner', scope: 'workspace' },
+    { name: 'Member', code: 'member', scope: 'workspace' },
+    { name: 'Project Admin', code: 'project_admin', scope: 'project' },
+    { name: 'Editor', code: 'editor', scope: 'project' },
+    { name: 'Viewer', code: 'viewer', scope: 'project' },
 ] as const;
 
 export class RolesSeeder {
