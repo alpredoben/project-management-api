@@ -19,6 +19,7 @@ import taskAttachmentsRoute from '../modules/task-attachments/route';
 import taskSchedulerRoute from '../modules/task-schedulers/route';
 import projectAttachmentsRoute from '../modules/project-attachments/route';
 import projectMembersRoute from '../modules/project-members/route';
+import dashboardRoute from '../modules/dashboard/route';
 const router = Router();
 
 /** Health Route */
@@ -43,4 +44,5 @@ router.use('/task-scheduler', taskSchedulerRoute);
 router.use('/task-attachments', taskAttachmentsRoute);
 router.use('/project-attachments', projectAttachmentsRoute);
 router.use('/project-members', projectMembersRoute);
+router.use('/dashboard', dashboardRoute);
 export default router;

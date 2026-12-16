@@ -1,0 +1,261 @@
+{
+    "/dashboard/executive": {
+        "get": {
+            "tags": ["Dashboard"],
+            "summary": "Get executive workspace or portfolio dashboard",
+            "description": "Retrieves executive KPIs and project visualizations using optional filters. When workspace_id is omitted, aggregates across portfolios.",
+            "security": [{ "bearerAuth": [] }],
+            "parameters": [
+                {
+                    "name": "workspace_id",
+                    "in": "query",
+                    "required": false,
+                    "description": "Optional workspace UUID. When omitted, returns aggregated data across workspaces.",
+                    "schema": { "type": "string", "format": "uuid" }
+                },
+                {
+                    "name": "health_status",
+                    "in": "query",
+                    "required": false,
+                    "description": "Filter projects by health status.",
+                    "schema": {
+                        "type": "string",
+                        "enum": ["all", "on_track", "at_risk", "delayed"],
+                        "default": "all"
+                    }
+                },
+                {
+                    "name": "project_status_id",
+                    "in": "query",
+                    "required": false,
+                    "description": "Filter projects by project status UUID.",
+                    "schema": { "type": "string", "format": "uuid" }
+                },
+                {
+                    "name": "search",
+                    "in": "query",
+                    "required": false,
+                    "description": "Search by project name, project key, or workspace name (maximum 150 characters).",
+                    "schema": { "type": "string", "maxLength": 150 }
+                }
+            ],
+            "responses": {
+                "200": {
+                    "description": "Executive dashboard data retrieved.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/DashboardExecutiveResponse" }
+                        }
+                    }
+                },
+                "400": {
+                    "description": "Invalid query parameters.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                },
+                "401": {
+                    "description": "Authentication is required.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                },
+                "403": {
+                    "description": "The user is not an active member of the requested workspace.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "/dashboard/project-manager": {
+        "get": {
+            "tags": ["Dashboard"],
+            "summary": "Get project manager dashboard",
+            "description": "Retrieves project manager KPIs, milestone timelines, task status distribution, and member workloads using optional query filters. When project_id is omitted, aggregates across all accessible projects.",
+            "security": [{ "bearerAuth": [] }],
+            "parameters": [
+                {
+                    "name": "project_id",
+                    "in": "query",
+                    "required": false,
+                    "description": "Optional project UUID. When omitted, returns aggregated KPIs and project breakdowns across accessible projects.",
+                    "schema": { "type": "string", "format": "uuid" }
+                },
+                {
+                    "name": "milestone_id",
+                    "in": "query",
+                    "required": false,
+                    "description": "Optional milestone UUID to filter the milestone timeline.",
+                    "schema": { "type": "string", "format": "uuid" }
+                },
+                {
+                    "name": "member_id",
+                    "in": "query",
+                    "required": false,
+                    "description": "Optional user UUID to filter the member workload table.",
+                    "schema": { "type": "string", "format": "uuid" }
+                }
+            ],
+            "responses": {
+                "200": {
+                    "description": "Project manager dashboard data retrieved.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DashboardProjectManagerResponse"
+                            }
+                        }
+                    }
+                },
+                "400": {
+                    "description": "Invalid query parameters.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                },
+                "401": {
+                    "description": "Authentication is required.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                },
+                "403": {
+                    "description": "The user is not an active member of the requested project.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                },
+                "404": {
+                    "description": "The project dashboard was not found.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "/dashboard/work-members": {
+        "get": {
+            "tags": ["Dashboard"],
+            "summary": "Get member work dashboard",
+            "description": "Retrieves prioritized member tasks and recent task activities using optional query filters.",
+            "security": [{ "bearerAuth": [] }],
+            "parameters": [
+                {
+                    "name": "user_id",
+                    "in": "query",
+                    "required": false,
+                    "description": "Optional member user UUID. Defaults to the authenticated user when omitted.",
+                    "schema": { "type": "string", "format": "uuid" }
+                },
+                {
+                    "name": "workspace_id",
+                    "in": "query",
+                    "required": false,
+                    "description": "Optionally limit tasks and activities to a workspace UUID.",
+                    "schema": { "type": "string", "format": "uuid" }
+                },
+                {
+                    "name": "project_id",
+                    "in": "query",
+                    "required": false,
+                    "description": "Optionally limit tasks to a project UUID.",
+                    "schema": { "type": "string", "format": "uuid" }
+                },
+                {
+                    "name": "status_id",
+                    "in": "query",
+                    "required": false,
+                    "description": "Optionally filter tasks by task status UUID.",
+                    "schema": { "type": "string", "format": "uuid" }
+                },
+                {
+                    "name": "due_filter",
+                    "in": "query",
+                    "required": false,
+                    "description": "Optionally filter prioritized tasks by due date.",
+                    "schema": {
+                        "type": "string",
+                        "enum": ["all", "today", "this_week", "overdue"],
+                        "default": "all"
+                    }
+                },
+                {
+                    "name": "activity_limit",
+                    "in": "query",
+                    "required": false,
+                    "description": "Optional maximum number of recent activities to return.",
+                    "schema": { "type": "integer", "minimum": 1, "maximum": 50, "default": 15 }
+                }
+            ],
+            "responses": {
+                "200": {
+                    "description": "Member work dashboard data retrieved.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/DashboardWorkMemberResponse" }
+                        }
+                    }
+                },
+                "400": {
+                    "description": "Invalid query parameters.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                },
+                "401": {
+                    "description": "Authentication is required.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "/dashboard/refresh": {
+        "post": {
+            "tags": ["Dashboard"],
+            "summary": "Refresh dashboard materialized views",
+            "description": "Refreshes the executive, project manager, and work member dashboard materialized views.",
+            "security": [{ "bearerAuth": [] }],
+            "responses": {
+                "200": {
+                    "description": "Dashboard materialized views refreshed.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/DashboardRefreshResponse" }
+                        }
+                    }
+                },
+                "401": {
+                    "description": "Authentication is required.",
+                    "content": {
+                        "application/json": {
+                            "schema": { "$ref": "#/components/schemas/In_ErrorResponse" }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

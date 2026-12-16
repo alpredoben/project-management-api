@@ -1,0 +1,358 @@
+{
+    "DashboardExecutiveProjectProgress": {
+        "type": "object",
+        "properties": {
+            "project_id": { "type": "string", "format": "uuid" },
+            "project_name": { "type": "string" },
+            "project_key": { "type": "string" },
+            "workspace_id": { "type": "string", "format": "uuid" },
+            "workspace_name": { "type": "string" },
+            "progress_percentage": { "type": "number" },
+            "completed_tasks": { "type": "integer" },
+            "total_tasks": { "type": "integer" },
+            "completed_milestones": { "type": "integer" },
+            "total_milestones": { "type": "integer" },
+            "health_status": { "type": "string", "enum": ["on_track", "at_risk", "delayed"] }
+        }
+    },
+    "DashboardProjectStatusBreakdown": {
+        "type": "object",
+        "properties": {
+            "status_id": { "type": "string", "format": "uuid", "nullable": true },
+            "status_name": { "type": "string" },
+            "color_code": { "type": "string" },
+            "sequence_order": { "type": "integer" },
+            "count": { "type": "integer" }
+        }
+    },
+    "DashboardOverdueMilestone": {
+        "type": "object",
+        "properties": {
+            "project_id": { "type": "string", "format": "uuid" },
+            "project_name": { "type": "string" },
+            "project_key": { "type": "string" },
+            "milestone_id": { "type": "string", "format": "uuid" },
+            "milestone_title": { "type": "string" },
+            "milestone_status": { "type": "string" },
+            "nearest_due_date": { "type": "string", "nullable": true },
+            "overdue_tasks_count": { "type": "integer" }
+        }
+    },
+    "DashboardExecutiveData": {
+        "type": "object",
+        "properties": {
+            "scope": { "type": "string", "enum": ["workspace", "portfolio"] },
+            "workspace_id": { "type": "string", "format": "uuid", "nullable": true },
+            "kpis": {
+                "type": "object",
+                "properties": {
+                    "total_active_projects": { "type": "integer" },
+                    "health_percentage": {
+                        "type": "object",
+                        "properties": {
+                            "on_track": { "type": "number" },
+                            "at_risk": { "type": "number" },
+                            "delayed": { "type": "number" }
+                        }
+                    },
+                    "health_counts": {
+                        "type": "object",
+                        "properties": {
+                            "on_track": { "type": "integer" },
+                            "at_risk": { "type": "integer" },
+                            "delayed": { "type": "integer" }
+                        }
+                    },
+                    "total_completed_milestones": { "type": "integer" },
+                    "active_members_per_workspace": { "type": "integer" }
+                }
+            },
+            "visualizations": {
+                "type": "object",
+                "properties": {
+                    "project_progress": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DashboardExecutiveProjectProgress"
+                        }
+                    },
+                    "project_status_breakdown": {
+                        "type": "array",
+                        "items": { "$ref": "#/components/schemas/DashboardProjectStatusBreakdown" }
+                    },
+                    "projects_with_overdue_milestones": {
+                        "type": "array",
+                        "items": { "$ref": "#/components/schemas/DashboardOverdueMilestone" }
+                    }
+                }
+            }
+        }
+    },
+    "DashboardMilestoneTimelineItem": {
+        "type": "object",
+        "properties": {
+            "milestone_id": { "type": "string", "format": "uuid" },
+            "title": { "type": "string" },
+            "description": { "type": "string", "nullable": true },
+            "status": { "type": "string" },
+            "start_date": { "type": "string", "nullable": true },
+            "end_date": { "type": "string", "nullable": true },
+            "total_tasks": { "type": "integer" },
+            "completed_tasks": { "type": "integer" }
+        }
+    },
+    "DashboardTaskStatusDistribution": {
+        "type": "object",
+        "properties": {
+            "status_id": { "type": "string", "format": "uuid" },
+            "status_name": { "type": "string" },
+            "color_code": { "type": "string" },
+            "sequence_order": { "type": "integer" },
+            "task_count": { "type": "integer" }
+        }
+    },
+    "DashboardMemberWorkload": {
+        "type": "object",
+        "properties": {
+            "user_id": { "type": "string", "format": "uuid" },
+            "name": { "type": "string" },
+            "email": { "type": "string", "format": "email" },
+            "avatar_url": { "type": "string", "nullable": true },
+            "person_in_charge": { "type": "boolean" },
+            "assigned_tasks": { "type": "integer" },
+            "active_tasks": { "type": "integer" },
+            "completed_tasks": { "type": "integer" },
+            "overdue_tasks": { "type": "integer" },
+            "estimated_hours": { "type": "number" },
+            "scheduled_hours": { "type": "number" }
+        }
+    },
+    "DashboardProjectManagerProjectItem": {
+        "type": "object",
+        "properties": {
+            "project": {
+                "type": "object",
+                "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "workspace_id": { "type": "string", "format": "uuid" },
+                    "workspace_name": { "type": "string", "nullable": true },
+                    "name": { "type": "string" },
+                    "key": { "type": "string" }
+                }
+            },
+            "kpis": {
+                "type": "object",
+                "properties": {
+                    "milestone_completion_rate": { "type": "number" },
+                    "completed_milestones": { "type": "integer" },
+                    "total_milestones": { "type": "integer" },
+                    "task_completion_rate": { "type": "number" },
+                    "completed_tasks": { "type": "integer" },
+                    "total_tasks": { "type": "integer" },
+                    "overdue_tasks": { "type": "integer" },
+                    "unassigned_tasks": { "type": "integer" }
+                }
+            },
+            "visualizations": {
+                "type": "object",
+                "properties": {
+                    "milestone_timeline": {
+                        "type": "array",
+                        "items": { "$ref": "#/components/schemas/DashboardMilestoneTimelineItem" }
+                    },
+                    "task_status_distribution": {
+                        "type": "array",
+                        "items": { "$ref": "#/components/schemas/DashboardTaskStatusDistribution" }
+                    },
+                    "member_workload_table": {
+                        "type": "array",
+                        "items": { "$ref": "#/components/schemas/DashboardMemberWorkload" }
+                    }
+                }
+            }
+        }
+    },
+    "DashboardProjectManagerData": {
+        "allOf": [
+            {
+                "type": "object",
+                "properties": {
+                    "scope": { "type": "string", "enum": ["project"] }
+                }
+            },
+            { "$ref": "#/components/schemas/DashboardProjectManagerProjectItem" }
+        ]
+    },
+    "DashboardProjectManagerMultiData": {
+        "type": "object",
+        "properties": {
+            "scope": { "type": "string", "enum": ["projects"] },
+            "filters_applied": {
+                "type": "object",
+                "properties": {
+                    "project_id": { "type": "string", "format": "uuid", "nullable": true },
+                    "milestone_id": { "type": "string", "format": "uuid", "nullable": true },
+                    "member_id": { "type": "string", "format": "uuid", "nullable": true }
+                }
+            },
+            "kpis": {
+                "type": "object",
+                "properties": {
+                    "total_projects": { "type": "integer" },
+                    "milestone_completion_rate": { "type": "number" },
+                    "completed_milestones": { "type": "integer" },
+                    "total_milestones": { "type": "integer" },
+                    "task_completion_rate": { "type": "number" },
+                    "completed_tasks": { "type": "integer" },
+                    "total_tasks": { "type": "integer" },
+                    "overdue_tasks": { "type": "integer" },
+                    "unassigned_tasks": { "type": "integer" }
+                }
+            },
+            "projects": {
+                "type": "array",
+                "items": { "$ref": "#/components/schemas/DashboardProjectManagerProjectItem" }
+            }
+        }
+    },
+    "DashboardWorkMemberTask": {
+        "type": "object",
+        "properties": {
+            "task_id": { "type": "string", "format": "uuid" },
+            "task_key": { "type": "string" },
+            "title": { "type": "string" },
+            "priority": { "type": "string" },
+            "priority_score": { "type": "number" },
+            "start_date": { "type": "string", "nullable": true },
+            "end_date": { "type": "string", "nullable": true },
+            "task_updated_at": { "type": "string", "format": "date-time", "nullable": true },
+            "is_due_today": { "type": "boolean" },
+            "is_due_this_week": { "type": "boolean" },
+            "is_overdue": { "type": "boolean" },
+            "is_done": { "type": "boolean" },
+            "project": {
+                "type": "object",
+                "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "name": { "type": "string" },
+                    "key": { "type": "string" }
+                }
+            },
+            "milestone": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                    "id": { "type": "string", "format": "uuid" },
+                    "title": { "type": "string" },
+                    "status": { "type": "string" }
+                }
+            },
+            "status": {
+                "type": "object",
+                "properties": {
+                    "id": { "type": "string", "format": "uuid", "nullable": true },
+                    "name": { "type": "string" },
+                    "color_code": { "type": "string" }
+                }
+            }
+        }
+    },
+    "DashboardRecentActivity": {
+        "type": "object",
+        "properties": {
+            "id": { "type": "string", "format": "uuid" },
+            "action": { "type": "string" },
+            "entity_type": { "type": "string" },
+            "entity_id": { "type": "string", "format": "uuid" },
+            "metadata": { "type": "object", "nullable": true, "additionalProperties": true },
+            "created_at": { "type": "string", "format": "date-time" },
+            "actor_id": { "type": "string", "format": "uuid", "nullable": true },
+            "actor_name": { "type": "string", "nullable": true },
+            "actor_avatar_url": { "type": "string", "nullable": true }
+        }
+    },
+    "DashboardWorkMemberData": {
+        "type": "object",
+        "properties": {
+            "scope": { "type": "string", "enum": ["user"] },
+            "user_id": { "type": "string", "format": "uuid" },
+            "kpis": {
+                "type": "object",
+                "properties": {
+                    "due_today_tasks": { "type": "integer" },
+                    "due_this_week_tasks": { "type": "integer" },
+                    "overdue_tasks": { "type": "integer" },
+                    "active_projects_count": { "type": "integer" }
+                }
+            },
+            "visualizations": {
+                "type": "object",
+                "properties": {
+                    "prioritized_tasks": {
+                        "type": "array",
+                        "items": { "$ref": "#/components/schemas/DashboardWorkMemberTask" }
+                    },
+                    "recent_activities": {
+                        "type": "array",
+                        "items": { "$ref": "#/components/schemas/DashboardRecentActivity" }
+                    }
+                }
+            }
+        }
+    },
+    "DashboardRefreshData": {
+        "type": "object",
+        "properties": {
+            "refreshed_at": { "type": "string", "format": "date-time" }
+        }
+    },
+    "DashboardExecutiveResponse": {
+        "allOf": [
+            { "$ref": "#/components/schemas/In_SuccessResponse" },
+            {
+                "type": "object",
+                "properties": {
+                    "data": { "$ref": "#/components/schemas/DashboardExecutiveData" }
+                }
+            }
+        ]
+    },
+    "DashboardProjectManagerResponse": {
+        "allOf": [
+            { "$ref": "#/components/schemas/In_SuccessResponse" },
+            {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "oneOf": [
+                            { "$ref": "#/components/schemas/DashboardProjectManagerData" },
+                            { "$ref": "#/components/schemas/DashboardProjectManagerMultiData" }
+                        ]
+                    }
+                }
+            }
+        ]
+    },
+    "DashboardWorkMemberResponse": {
+        "allOf": [
+            { "$ref": "#/components/schemas/In_SuccessResponse" },
+            {
+                "type": "object",
+                "properties": {
+                    "data": { "$ref": "#/components/schemas/DashboardWorkMemberData" }
+                }
+            }
+        ]
+    },
+    "DashboardRefreshResponse": {
+        "allOf": [
+            { "$ref": "#/components/schemas/In_SuccessResponse" },
+            {
+                "type": "object",
+                "properties": {
+                    "data": { "$ref": "#/components/schemas/DashboardRefreshData" }
+                }
+            }
+        ]
+    }
+}

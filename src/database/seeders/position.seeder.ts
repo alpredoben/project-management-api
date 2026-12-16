@@ -7,7 +7,7 @@ const DATA = [
     { name: 'Contributor' },
     { name: 'Guest' },
     { name: 'Manager' },
-    { name: 'End of User' },
+    { name: 'Client' },
 ] as const;
 
 export class PositionSeeder {
